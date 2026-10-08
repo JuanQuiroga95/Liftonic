@@ -14,7 +14,8 @@ export function pushConfigured() {
   return true;
 }
 
-type PushPayload = { title: string; body: string; kind: 'warn' | 'end'; tag?: string; url?: string };
+// warn/end: temporizador de descanso · info: chat y avisos de bienestar
+type PushPayload = { title: string; body: string; kind: 'warn' | 'end' | 'info'; tag?: string; url?: string };
 
 export async function sendPushToUser(userId: string, payload: PushPayload, ttlSeconds: number) {
   if (!pushConfigured()) return;

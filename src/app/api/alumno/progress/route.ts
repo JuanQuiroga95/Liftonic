@@ -47,6 +47,14 @@ export async function GET() {
       return date.toISOString().split('T')[0];
     });
 
+    // Días con entreno registrado en el historial detallado (fecha real)
+    try {
+      const logs = await query(`SELECT DISTINCT to_char(performed_on, 'YYYY-MM-DD') AS d FROM workout_logs WHERE student_id = $1`, [userId]);
+      for (const r of logs.rows) if (!attendanceDates.includes(r.d)) attendanceDates.push(r.d);
+    } catch (e) {
+      // la tabla se crea con el primer uso de las funciones nuevas
+    }
+
     const plannedQuery = `
       SELECT date
       FROM planned_attendance

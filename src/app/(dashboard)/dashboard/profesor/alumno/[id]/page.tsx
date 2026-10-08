@@ -5,6 +5,17 @@ import { useRouter, useParams } from "next/navigation";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import RoutineBuilder from "../../RoutineBuilder";
 import { REST_OPTIONS, formatRest } from "@/lib/rest";
+import { BienestarProfe } from "@/components/fit/Bienestar";
+import { Chat, useUnread, AvisosOptIn } from "@/components/fit/Seguimiento";
+import { CalendarioFit, HistorialEntrenos } from "@/components/fit/Entrenos";
+import { NutricionProfe } from "@/components/fit/Nutricion";
+
+// Pestañas de la ficha del alumno. Las nuevas (entrenos, calendario, bienestar, nutrición y chat)
+// vienen del Fitness de Wellness.
+const STUDENT_TABS = [
+  ['rutina', 'Rutina Activa'], ['entrenos', 'Entrenos hechos'], ['calendario', 'Calendario'], ['bienestar', 'Bienestar'],
+  ['nutricion', 'Nutrición'], ['chat', 'Chat'], ['historial', 'Historial de Rutinas'], ['encuesta', 'Encuesta'], ['metricas', 'Métricas y RM'],
+] as const;
 
 export default function StudentDetailView() {
   const router = useRouter();
@@ -12,7 +23,14 @@ export default function StudentDetailView() {
   const id = params.id as string;
   const [student, setStudent] = useState<any>(null);
   const [activeTab, setActiveTab] = useState("rutina");
-  
+  const unread = useUnread();
+
+  // Los avisos (chat, bienestar) abren directo la pestaña (?tab=chat)
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab && STUDENT_TABS.some(([k]) => k === tab)) setActiveTab(tab);
+  }, []);
+
   // Routine State
   const [routine, setRoutine] = useState<any>(null);
   const [activeWeekIndex, setActiveWeekIndex] = useState(0);
@@ -240,11 +258,24 @@ export default function StudentDetailView() {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', flexWrap: 'wrap' }}>
-        <button style={{ background: 'transparent', color: activeTab === 'rutina' ? 'var(--neon-blue)' : 'var(--foreground-muted)', border: 'none', borderBottom: activeTab === 'rutina' ? '2px solid var(--neon-blue)' : '2px solid transparent', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: activeTab === 'rutina' ? 'bold' : 'normal' }} onClick={() => setActiveTab('rutina')}>Rutina Activa</button>
-        <button style={{ background: 'transparent', color: activeTab === 'historial' ? 'var(--neon-blue)' : 'var(--foreground-muted)', border: 'none', borderBottom: activeTab === 'historial' ? '2px solid var(--neon-blue)' : '2px solid transparent', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: activeTab === 'historial' ? 'bold' : 'normal' }} onClick={() => { setActiveTab('historial'); setSelectedHistoryRoutine(null); }}>Historial de Rutinas</button>
-        <button style={{ background: 'transparent', color: activeTab === 'encuesta' ? 'var(--neon-pink)' : 'var(--foreground-muted)', border: 'none', borderBottom: activeTab === 'encuesta' ? '2px solid var(--neon-pink)' : '2px solid transparent', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: activeTab === 'encuesta' ? 'bold' : 'normal' }} onClick={() => setActiveTab('encuesta')}>Encuesta</button>
-        <button style={{ background: 'transparent', color: activeTab === 'metricas' ? 'var(--neon-green)' : 'var(--foreground-muted)', border: 'none', borderBottom: activeTab === 'metricas' ? '2px solid var(--neon-green)' : '2px solid transparent', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: activeTab === 'metricas' ? 'bold' : 'normal' }} onClick={() => setActiveTab('metricas')}>Métricas y RM</button>
+      <div className="fx-pill-tabs" role="tablist" aria-label="Secciones del alumno">
+        {STUDENT_TABS.map(([key, label]) => {
+          const badge = key === 'chat' ? unread.byStudent?.[id] || 0 : 0;
+          return (
+            <button key={key} role="tab" aria-selected={activeTab === key} className={activeTab === key ? 'is-active' : ''}
+              onClick={() => { setActiveTab(key); if (key === 'historial') setSelectedHistoryRoutine(null); }}>
+              {label}{badge > 0 && activeTab !== 'chat' && <b className="app-badge">{badge}</b>}
+            </button>
+          );
+        })}
+      </div>
+
+      <div key={activeTab} className="fx-tab-panel">
+        {activeTab === 'entrenos' && <HistorialEntrenos studentId={id} />}
+        {activeTab === 'calendario' && <CalendarioFit studentId={id} />}
+        {activeTab === 'bienestar' && <BienestarProfe studentId={id} />}
+        {activeTab === 'nutricion' && <NutricionProfe studentId={id} />}
+        {activeTab === 'chat' && <><AvisosOptIn /><Chat studentId={id} titulo={`Chat con ${student.name}`} /></>}
       </div>
 
       {/* Routine Content */}

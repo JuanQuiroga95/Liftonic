@@ -31,7 +31,11 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if (client.url.includes('/dashboard') && 'focus' in client) return client.focus();
+        if (client.url.includes('/dashboard') && 'focus' in client) {
+          // Los avisos de chat/bienestar abren su pantalla; el del descanso vuelve a donde estaba
+          if (!client.url.includes(url) && 'navigate' in client) client.navigate(url);
+          return client.focus();
+        }
       }
       return self.clients.openWindow(url);
     })

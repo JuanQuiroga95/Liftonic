@@ -3,6 +3,10 @@
 import { useState, useEffect, useRef } from "react";
 import RoutineBuilder from "./RoutineBuilder";
 import { useRouter } from "next/navigation";
+import { SemaforoChip } from "@/components/fit/Bienestar";
+import { useUnread, AvisosOptIn } from "@/components/fit/Seguimiento";
+import { ScanSwitch } from "@/components/fit/Nutricion";
+import { fitApi, todayLocal } from "@/components/fit/api";
 
 export default function ProfessorDashboard() {
   const [activeTab, setActiveTab] = useState("alumnos");
@@ -55,11 +59,10 @@ export default function ProfessorDashboard() {
       <header className="mobile-wrap" style={{ justifyContent: 'space-between', borderBottom: '1px solid var(--border)', paddingBottom: '1rem', marginBottom: '2rem' }}>
         <div>
           <h1 style={{ color: 'var(--foreground)', fontSize: '2rem', margin: '0 0 1rem 0' }}>Panel de Profesor</h1>
-          <div className="mobile-wrap" style={{ gap: '1rem' }}>
-            <button style={{ background: 'transparent', color: activeTab === 'alumnos' ? 'var(--neon-blue)' : 'var(--foreground-muted)', border: 'none', borderBottom: activeTab === 'alumnos' ? '2px solid var(--neon-blue)' : '2px solid transparent', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: activeTab === 'alumnos' ? 'bold' : 'normal' }} onClick={() => setActiveTab('alumnos')}>Mis Alumnos</button>
-            <button style={{ background: 'transparent', color: activeTab === 'rutinas' ? 'var(--neon-blue)' : 'var(--foreground-muted)', border: 'none', borderBottom: activeTab === 'rutinas' ? '2px solid var(--neon-blue)' : '2px solid transparent', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: activeTab === 'rutinas' ? 'bold' : 'normal' }} onClick={() => setActiveTab('rutinas')}>Constructor de Rutinas</button>
-            <button style={{ background: 'transparent', color: activeTab === 'ejercicios' ? 'var(--neon-blue)' : 'var(--foreground-muted)', border: 'none', borderBottom: activeTab === 'ejercicios' ? '2px solid var(--neon-blue)' : '2px solid transparent', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: activeTab === 'ejercicios' ? 'bold' : 'normal' }} onClick={() => setActiveTab('ejercicios')}>Biblioteca Ejercicios</button>
-            <button style={{ background: 'transparent', color: activeTab === 'perfil' ? 'var(--neon-blue)' : 'var(--foreground-muted)', border: 'none', borderBottom: activeTab === 'perfil' ? '2px solid var(--neon-blue)' : '2px solid transparent', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: activeTab === 'perfil' ? 'bold' : 'normal' }} onClick={() => setActiveTab('perfil')}>Mi Perfil</button>
+          <div className="fx-pill-tabs" role="tablist" aria-label="Secciones">
+            {([['alumnos', 'Mis Alumnos'], ['rutinas', 'Constructor de Rutinas'], ['ejercicios', 'Biblioteca Ejercicios'], ['perfil', 'Mi Perfil']] as const).map(([key, label]) => (
+              <button key={key} role="tab" aria-selected={activeTab === key} className={activeTab === key ? 'is-active' : ''} onClick={() => setActiveTab(key)}>{label}</button>
+            ))}
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
@@ -78,6 +81,7 @@ export default function ProfessorDashboard() {
               </div>
             </div>
           )}
+          <AvisosOptIn />
           <button className="btn-danger" onClick={() => { window.location.href = '/api/auth/signout'; }}>Cerrar Sesión</button>
         </div>
       </header>
@@ -179,6 +183,12 @@ function StudentManager({ students, onReload }: { students: any[], onReload: () 
   const [saving, setSaving] = useState(false);
   const router = useRouter();
   const formRef = useRef<HTMLDivElement>(null);
+  // Semáforo de bienestar de cada alumno y mensajes sin leer
+  const [wellness, setWellness] = useState<Record<string, { fecha: string; puntaje: number; alertas: number }>>({});
+  const unread = useUnread();
+  useEffect(() => {
+    fitApi(`checkin?summary=1&hoy=${todayLocal()}`).then(d => setWellness(d.summary || {})).catch(() => {});
+  }, []);
 
   // Bring the form into view whenever it opens or switches to another student
   useEffect(() => {
@@ -294,6 +304,13 @@ function StudentManager({ students, onReload }: { students: any[], onReload: () 
               <div>
                 <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--foreground)' }}>{s.name}</div>
                 <div style={{ color: 'var(--foreground-muted)' }}>@{s.username}</div>
+                <div className="fx-card-estado">
+                  {wellness[s.id] ? <SemaforoChip {...wellness[s.id]} /> : <span className="fx-semaforo">Sin check-in reciente</span>}
+                  {unread.byStudent?.[s.id] ? (
+                    <button type="button" className="fx-chip-chat" onClick={() => router.push(`/dashboard/profesor/alumno/${s.id}?tab=chat`)}>💬 {unread.byStudent[s.id]} sin leer</button>
+                  ) : null}
+                </div>
+                <ScanSwitch studentId={s.id} compacto inicial={!!s.ai_scan_enabled} />
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: 'auto' }}>
                 <button className="btn-primary" onClick={() => router.push(`/dashboard/profesor/alumno/${s.id}`)}>Ver Perfil</button>

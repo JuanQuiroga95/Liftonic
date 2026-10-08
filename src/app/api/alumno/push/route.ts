@@ -3,11 +3,12 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { query } from '@/lib/db';
 
-// Guarda la suscripción push del dispositivo del alumno (para avisarle del descanso con la app cerrada)
+// Guarda la suscripción push del dispositivo (alumno: descanso y chat; profe: chat y avisos de bienestar)
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || (session.user as any).role !== 'ALUMNO') {
+    const role = (session?.user as any)?.role;
+    if (!session || (role !== 'ALUMNO' && role !== 'PROFESSOR')) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
     }
 

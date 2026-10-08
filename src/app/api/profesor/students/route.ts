@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { query } from '@/lib/db';
 import bcrypt from 'bcrypt';
+import { ensureFitSchema } from '@/lib/fit/schema';
 
 export async function POST(request: Request) {
   try {
@@ -48,8 +49,10 @@ export async function GET(request: Request) {
     }
 
     const professorId = (session.user as any).id;
-    const result = await query('SELECT id, username, name, created_at FROM users WHERE role = $1 AND professor_id = $2', ['ALUMNO', professorId]);
-    
+    // ai_scan_enabled es de las funciones nuevas: se asegura la columna antes de leerla
+    await ensureFitSchema();
+    const result = await query('SELECT id, username, name, created_at, ai_scan_enabled FROM users WHERE role = $1 AND professor_id = $2 ORDER BY name', ['ALUMNO', professorId]);
+
     return NextResponse.json(result.rows);
   } catch (error) {
     return NextResponse.json({ error: 'Error interno' }, { status: 500 });

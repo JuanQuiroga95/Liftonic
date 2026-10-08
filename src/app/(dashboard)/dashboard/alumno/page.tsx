@@ -6,11 +6,18 @@ import LogoutButton from "@/components/ui/LogoutButton";
 import Confetti from 'react-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
 import { signOut } from "next-auth/react";
-import { Dumbbell, TrendingUp, ChartColumn, User, LogOut, Flame, CalendarDays, CircleCheck, CirclePlay, Check, ChevronDown, CircleHelp, Timer } from 'lucide-react';
+import { Dumbbell, TrendingUp, User, LogOut, Flame, CalendarDays, CircleCheck, CirclePlay, Check, ChevronDown, CircleHelp, Timer, Salad, MessageCircle, RotateCcw } from 'lucide-react';
+import { REST_OPTIONS, formatRest } from '@/lib/rest';
+import { Checkin } from '@/components/fit/Bienestar';
+import { Chat, useUnread } from '@/components/fit/Seguimiento';
+import { CalendarioFit, HistorialEntrenos, WorkoutDetail, ultimaVez, type WorkoutLog } from '@/components/fit/Entrenos';
+import { NutricionAlumno } from '@/components/fit/Nutricion';
+import { todayLocal, fechaCorta } from '@/components/fit/api';
 
 type RestTimerState = { endsAt: number; total: number; label: string };
 
 const REST_STORAGE_KEY = 'liftonic_restTimer';
+const REST_PREFS_KEY = 'liftonic_restPrefs';
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
 const formatClock = (ms: number) => {
@@ -80,8 +87,10 @@ const getStreakInfo = (weeks: number) => {
 
 const NAV_TABS = [
   { id: "entreno", label: "Entreno", Icon: Dumbbell },
+  { id: "calendario", label: "Calendario", Icon: CalendarDays },
   { id: "progreso", label: "Progreso", Icon: TrendingUp },
-  { id: "metricas", label: "Métricas", Icon: ChartColumn },
+  { id: "nutricion", label: "Nutrición", Icon: Salad },
+  { id: "chat", label: "Chat", Icon: MessageCircle },
   { id: "perfil", label: "Perfil", Icon: User },
 ];
 
@@ -91,6 +100,13 @@ export default function AlumnoDashboard() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("entreno");
   const [progress, setProgress] = useState<any>(null);
+  const unread = useUnread(!loading && !!anamnesis);
+
+  // Los avisos de chat abren directo la pestaña (?tab=chat)
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab && NAV_TABS.some(t => t.id === tab)) setActiveTab(tab);
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -121,10 +137,14 @@ export default function AlumnoDashboard() {
     switch (activeTab) {
       case "entreno":
         return <RoutineViewer />;
+      case "calendario":
+        return <CalendarioFit />;
       case "progreso":
-        return <ProgressViewer />;
-      case "metricas":
-        return <MetricsViewer />;
+        return <ProgresoTabs />;
+      case "nutricion":
+        return <NutricionAlumno />;
+      case "chat":
+        return <Chat />;
       case "perfil":
         return <ProfileViewer anamnesis={anamnesis} />;
       default:
@@ -160,6 +180,7 @@ export default function AlumnoDashboard() {
             >
               <Icon size={20} strokeWidth={2} />
               <span>{label}</span>
+              {id === 'chat' && unread.total > 0 && activeTab !== 'chat' && <b className="app-badge">{unread.total}</b>}
             </button>
           ))}
         </nav>
@@ -208,7 +229,7 @@ export default function AlumnoDashboard() {
           </div>
         )}
 
-        <div className="app-panel">
+        <div className="app-panel fx-tab-panel" key={activeTab}>
           {renderTabContent()}
         </div>
       </main>
@@ -224,6 +245,7 @@ export default function AlumnoDashboard() {
           >
             <Icon size={22} strokeWidth={2} />
             <span>{label}</span>
+            {id === 'chat' && unread.total > 0 && activeTab !== 'chat' && <b className="app-badge">{unread.total}</b>}
           </button>
         ))}
       </nav>
@@ -247,6 +269,19 @@ function RoutineViewer() {
   const [savingWorkout, setSavingWorkout] = useState(false);
   const [metrics, setMetrics] = useState<any[]>([]);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  // Historial detallado: muestra lo que hizo en días ya guardados y "la última vez" de cada ejercicio
+  const [history, setHistory] = useState<WorkoutLog[]>([]);
+  const [reopenedDays, setReopenedDays] = useState<Record<string, boolean>>({});
+  // Descansos que eligió el alumno (por ejercicio de la biblioteca): pisan o completan los del profe
+  const [restPrefs, setRestPrefs] = useState<Record<string, { between?: number; after?: number }>>({});
+
+  useEffect(() => {
+    try {
+      const savedRest = localStorage.getItem(REST_PREFS_KEY);
+      if (savedRest) setRestPrefs(JSON.parse(savedRest));
+    } catch {}
+    fetch('/api/fit/history').then(r => r.ok ? r.json() : null).then(d => { if (d?.logs) setHistory(d.logs); }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     try {
@@ -356,7 +391,12 @@ function RoutineViewer() {
     saveRestTimer({ ...restTimer, endsAt, total: Math.max(restTimer.total, endsAt - Date.now()) });
   };
 
-  if (!routine || routine.error) return <p style={{color: 'var(--foreground-muted)', textAlign: 'center', marginTop: '2rem'}}>Tu profesor aún no te ha asignado una rutina.</p>;
+  if (!routine || routine.error) return (
+    <div>
+      <Checkin />
+      <p style={{color: 'var(--foreground-muted)', textAlign: 'center', marginTop: '2rem'}}>Tu profesor aún no te ha asignado una rutina.</p>
+    </div>
+  );
 
   const activeWeek = routine.weeks?.[activeWeekIndex];
 
@@ -407,7 +447,30 @@ function RoutineViewer() {
 
   const getSetWeight = (set: any) => setWeights[set.id] ?? toNumber(set.weight);
 
-  // Al marcar una serie arranca el descanso que configuró el profe
+  // Descanso efectivo: el que eligió el alumno y, si no eligió, el del profe
+  const restKey = (ex: any) => String(ex.exercise_id || ex.id);
+  const getRest = (ex: any, kind: 'between' | 'after') => {
+    const own = restPrefs[restKey(ex)]?.[kind];
+    if (own !== undefined) return own;
+    return toNumber(kind === 'between' ? ex.rest_seconds : ex.rest_after_seconds);
+  };
+  const setRestPref = (ex: any, kind: 'between' | 'after', value: number | null) => {
+    setRestPrefs(prev => {
+      const current = { ...(prev[restKey(ex)] || {}) };
+      if (value === null) delete current[kind]; else current[kind] = value;
+      const updated = { ...prev, [restKey(ex)]: current };
+      try { localStorage.setItem(REST_PREFS_KEY, JSON.stringify(updated)); } catch {}
+      return updated;
+    });
+  };
+
+  const startManualRest = (ex: any) => {
+    const seconds = getRest(ex, 'between') || 90;
+    saveRestTimer({ endsAt: Date.now() + seconds * 1000, total: seconds * 1000, label: `Descanso · ${ex.exercise_name}` });
+    ensurePushSubscription();
+  };
+
+  // Al marcar una serie arranca el descanso (el del alumno o el que configuró el profe)
   const startRestFor = (ex: any, day: any, set: any) => {
     const sets = ex.sets || [];
     const remaining = sets.filter((s: any) => s.id !== set.id && !completedSets[s.id]);
@@ -415,7 +478,7 @@ function RoutineViewer() {
     const nextEx = remaining.length === 0 ? day?.exercises?.[exIdx + 1] : null;
     if (remaining.length === 0 && !nextEx) return; // último ejercicio del día
 
-    const seconds = remaining.length > 0 ? toNumber(ex.rest_seconds) : toNumber(ex.rest_after_seconds);
+    const seconds = remaining.length > 0 ? getRest(ex, 'between') : getRest(ex, 'after');
     if (seconds <= 0) return;
 
     const label = remaining.length > 0
@@ -475,22 +538,32 @@ function RoutineViewer() {
     try {
       const exercises = day.exercises.map((ex: any) => {
         let maxWeight = 0;
-        ex.sets.forEach((set: any) => {
+        (ex.sets || []).forEach((set: any) => {
           if (completedSets[set.id]) {
             const w = getSetWeight(set);
             if (w > maxWeight) maxWeight = w;
           }
         });
-        return { id: ex.id, weight: maxWeight };
+        // Cada serie con lo que realmente hizo: queda en el historial
+        const sets = (ex.sets || []).map((set: any) => ({
+          reps: set.reps,
+          weight: getSetWeight(set),
+          rpe: setRpes[set.id] ? parseFloat(setRpes[set.id]) : null,
+          done: !!completedSets[set.id],
+          type: set.type,
+        }));
+        return { id: ex.id, weight: maxWeight, sets };
       });
 
       const res = await fetch('/api/alumno/routine/finish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exercises })
+        body: JSON.stringify({ exercises, day_id: day.id, performed_on: todayLocal() })
       });
 
       if (res.ok) {
+        fetch('/api/fit/history').then(r => r.ok ? r.json() : null).then(d => { if (d?.logs) setHistory(d.logs); }).catch(() => {});
+        setReopenedDays(prev => ({ ...prev, [day.id]: false }));
         const newProgress = await fetch('/api/alumno/progress').then(r => r.json());
         setCelebrationEvent({ trainedDays: newProgress.trainedDays });
         setShowConfetti(true);
@@ -514,9 +587,20 @@ function RoutineViewer() {
   };
 
   const isDayAlreadySaved = (day: any) => {
-    if (!day || !day.exercises) return false;
+    if (!day || !day.exercises || reopenedDays[day.id]) return false;
     return day.exercises.some((ex: any) => ex.actual_weight !== null && ex.actual_weight !== undefined);
   };
+
+  // Lo que quedó guardado de ese día: el registro detallado o, si es viejo, el peso máximo por ejercicio
+  const savedLogFor = (day: any): WorkoutLog => {
+    const log = history.find(l => (l as any).day_id === day.id);
+    if (log) return log;
+    return {
+      id: day.id, performed_on: '', day_name: day.day_name, routine_title: '', legacy: true,
+      exercises: (day.exercises || []).map((ex: any) => ({ name: ex.exercise_name, weight: ex.actual_weight })),
+    };
+  };
+  const lastTime = ultimaVez(history);
 
   const daysOfWeek = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const todayName = daysOfWeek[new Date().getDay()];
@@ -612,6 +696,8 @@ function RoutineViewer() {
         )}
       </AnimatePresence>
 
+      <div style={{ marginBottom: '1.25rem' }}><Checkin /></div>
+
       <div className="rt-head">
         <div style={{ minWidth: 0 }}>
           <span className="rt-eyebrow">Tu rutina</span>
@@ -663,13 +749,22 @@ function RoutineViewer() {
               </div>
 
               <div className="rt-day-body">
-                {isDayAlreadySaved(day) ? (
-                  <div className="rt-saved">
-                    <CircleCheck size={40} strokeWidth={1.75} />
-                    <h4>Entrenamiento listo</h4>
-                    <p>Este día ya quedó guardado en tu progreso.</p>
-                  </div>
-                ) : (
+                {isDayAlreadySaved(day) ? (() => {
+                  const log = savedLogFor(day);
+                  return (
+                    <div className="rt-saved-wrap">
+                      <div className="rt-saved">
+                        <CircleCheck size={36} strokeWidth={1.75} />
+                        <h4>Entrenamiento listo</h4>
+                        <p>{log.performed_on ? `Lo guardaste el ${fechaCorta(log.performed_on)}. ` : ''}Esto es lo que hiciste:</p>
+                      </div>
+                      <WorkoutDetail log={log} />
+                      <button className="btn-ghost rt-redo" onClick={() => setReopenedDays(prev => ({ ...prev, [day.id]: true }))}>
+                        <RotateCcw size={15} /> Volver a registrar este día
+                      </button>
+                    </div>
+                  );
+                })() : (
                   <>
                     <details className="wk-help">
                       <summary><CircleHelp size={16} strokeWidth={2} /> Cómo leer tu rutina</summary>
@@ -718,7 +813,39 @@ function RoutineViewer() {
                             {isExpanded && (
                               <div className="wk-body">
                                 <div className="wk-body-actions">
+                                  <button className="wk-info-btn" onClick={() => startManualRest(ex)}><Timer size={15} strokeWidth={2} /> Iniciar descanso</button>
                                   <button className="wk-info-btn" onClick={() => setInfoModal(ex)}><CirclePlay size={15} strokeWidth={2} /> Ver técnica</button>
+                                </div>
+
+                                {(() => {
+                                  const prev = lastTime[ex.exercise_id] || lastTime[ex.exercise_name];
+                                  if (!prev) return null;
+                                  return (
+                                    <div className="wk-last">
+                                      <span>La última vez ({fechaCorta(prev.fecha)}):</span>
+                                      {prev.sets.map((s, i) => <b key={i}>{s.reps ? `${s.reps}×` : ''}{s.weight} kg</b>)}
+                                    </div>
+                                  );
+                                })()}
+
+                                <div className="wk-rest">
+                                  {(['between', 'after'] as const).map(kind => {
+                                    const own = restPrefs[restKey(ex)]?.[kind];
+                                    const coach = toNumber(kind === 'between' ? ex.rest_seconds : ex.rest_after_seconds);
+                                    return (
+                                      <label key={kind}>
+                                        <span>{kind === 'between' ? 'Descanso entre series' : 'Descanso al terminar el ejercicio'}</span>
+                                        <select
+                                          value={own === undefined ? 'coach' : String(own)}
+                                          onChange={e => setRestPref(ex, kind, e.target.value === 'coach' ? null : Number(e.target.value))}
+                                        >
+                                          <option value="coach">{coach > 0 ? `El de mi profe (${formatRest(coach)})` : 'Sin descanso (no lo cargó el profe)'}</option>
+                                          {REST_OPTIONS.filter(s => s > 0).map(s => <option key={s} value={s}>{formatRest(s)} · elegido por mí</option>)}
+                                          {coach > 0 && <option value="0">Sin temporizador</option>}
+                                        </select>
+                                      </label>
+                                    );
+                                  })}
                                 </div>
 
                                 {sets.map((set: any, sIdx: number) => {
@@ -916,6 +1043,23 @@ function RoutineViewer() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Progreso: resumen, historial de entrenos (con todas las series y pesos) y métricas/récords
+function ProgresoTabs() {
+  const [sub, setSub] = useState<'resumen' | 'historial' | 'metricas'>('resumen');
+  return (
+    <div>
+      <div className="fx-segmento fx-subtabs" role="group" aria-label="Secciones de progreso">
+        {([['resumen', 'Resumen'], ['historial', 'Historial'], ['metricas', 'Métricas y récords']] as const).map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={sub === k} onClick={() => setSub(k)}>{l}</button>
+        ))}
+      </div>
+      {sub === 'resumen' && <ProgressViewer />}
+      {sub === 'historial' && <HistorialEntrenos />}
+      {sub === 'metricas' && <MetricsViewer />}
     </div>
   );
 }
