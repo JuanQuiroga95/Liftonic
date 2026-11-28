@@ -176,7 +176,7 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
     const real = hechas.get(serie.id)
     if (borradores[serie.id]) return borradores[serie.id]
     if (real) return { kg: String(real.kg), reps: String(real.reps), rir: real.rir === null ? '' : String(real.rir) }
-    const s = sugerencia(serie, ult); return { kg: String(s.kg), reps: String(s.reps), rir: serie.rir_obj === null ? '' : String(serie.rir_obj) }
+    const s = sugerencia(serie, ult); return { kg: String(s.kg), reps: String(s.reps), rir: serie.rir_obj == null ? '' : String(serie.rir_obj) }
   }
   function marcar(serie: any) {
     if (cuenta?.id === serie.id) setCuenta(null)
@@ -239,7 +239,7 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
           <label><span className="fx-sr">RIR (repeticiones que te quedaban), serie {i + 1}</span><input type="number" inputMode="numeric" min={0} max={10} disabled={hecha || cuenta?.id === serie.id} value={b.rir} onChange={e => editar(serie.id, 'rir', e.target.value, serie)} />{/* Si el profe pidió RPE, la pista bajo este campo (que es RIR) mostraba "RPE 8" y el
               cliente escribía 8 donde iba ~2, corrompiendo el dato que lee el profe. Se traduce
               a RIR con la equivalencia habitual (RIR ≈ 10 − RPE) y se aclara el original. */}
-          <small title={serie.rir_obj === null && serie.rpe_obj !== null ? `Tu profe pidió RPE ${serie.rpe_obj}` : undefined}>{serie.rir_obj !== null ? `RIR ${serie.rir_obj}` : serie.rpe_obj !== null ? `≈RIR ${Math.max(0, 10 - Math.round(Number(serie.rpe_obj)))}` : '—'}</small></label>
+          <small title={serie.rir_obj == null && serie.rpe_obj != null ? `Tu profe pidió RPE ${serie.rpe_obj}` : undefined}>{serie.rir_obj != null ? `RIR ${serie.rir_obj}` : serie.rpe_obj != null ? `≈RIR ${Math.max(0, 10 - Math.round(Number(serie.rpe_obj)))}` : '—'}</small></label>
           <button disabled={!!cuenta} className={hecha ? 'fit-check fit-check-on' : 'fit-check'} aria-pressed={hecha} aria-label={hecha ? `Desmarcar serie ${i + 1}` : `Marcar serie ${i + 1} hecha`} onClick={() => marcar(serie)}>✓</button>
           {!hecha && <div className="fx-duracion-serie">
             <label>Tiempo (seg)<input type="number" inputMode="numeric" min={1} max={7200} placeholder="Ej. 30" disabled={!!cuenta} value={duraciones[serie.id] ?? segundosSerie(serie.reps_obj) ?? ''} onChange={e => setDuraciones(d => ({ ...d, [serie.id]: e.target.value }))} aria-label={`Duración en segundos, serie ${i + 1}`} /></label>

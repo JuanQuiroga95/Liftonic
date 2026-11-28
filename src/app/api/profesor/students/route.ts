@@ -72,6 +72,8 @@ export async function DELETE(request: Request) {
 
     if (!studentId) return NextResponse.json({ error: 'Falta el ID' }, { status: 400 });
 
+    const owned = await query("SELECT id FROM users WHERE id=$1 AND professor_id=$2 AND role='ALUMNO'", [studentId, professorId]);
+    if (!owned.rows.length) return NextResponse.json({error:'Alumno no encontrado'}, {status:404});
     // Ensure the student belongs to this professor
     await query('DELETE FROM users WHERE id = $1 AND professor_id = $2 AND role = $3', [studentId, professorId, 'ALUMNO']);
     
@@ -98,6 +100,8 @@ export async function PUT(request: Request) {
     if (!id) return NextResponse.json({ error: 'Falta el ID del alumno' }, { status: 400 });
     if (!name || !username) return NextResponse.json({ error: 'Faltan campos obligatorios' }, { status: 400 });
 
+    const owned = await query("SELECT id FROM users WHERE id=$1 AND professor_id=$2 AND role='ALUMNO'", [id, professorId]);
+    if (!owned.rows.length) return NextResponse.json({error:'Alumno no encontrado'}, {status:404});
     // Check if new username is taken by someone else
     const existing = await query('SELECT id FROM users WHERE LOWER(TRIM(username)) = LOWER($1) AND id != $2', [username, id]);
     if (existing.rows.length > 0) {

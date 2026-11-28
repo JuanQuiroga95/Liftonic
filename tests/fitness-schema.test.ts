@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
+import { TRAINING_HISTORY_SCHEMA } from '../src/lib/fit/training-schema.ts';
 import { FITNESS_MIGRATIONS } from '../src/lib/fitness/migrations.ts';
 import { planSesionSchema } from '../src/lib/fitness/sesiones.ts';
 
@@ -14,6 +15,10 @@ test('migration is repeatable; ownership, concurrent edits and offline retries p
       INSERT INTO fit_profes(usuario_id) VALUES(1),(2);
       INSERT INTO fit_clientes(id,usuario_id,profe_id) VALUES(1,3,1),(2,4,2);
       INSERT INTO fit_ejercicios(id,nombre,nombre_normalizado,origen,profe_id) VALUES(1,'Sentadilla','sentadilla','profe',1),(2,'Press','press','profe',2);`);
+    await db.exec(`ALTER TABLE usuarios ADD COLUMN liftonic_id UUID; ALTER TABLE fit_ejercicios ADD COLUMN liftonic_id UUID;
+      UPDATE usuarios SET liftonic_id='00000000-0000-4000-8000-000000000003' WHERE id=3;
+      CREATE TABLE workout_logs(id UUID DEFAULT gen_random_uuid(),student_id UUID,source_session_id INTEGER UNIQUE REFERENCES fit_sesiones(id) ON DELETE CASCADE,routine_title TEXT,day_name TEXT,performed_on DATE,comment TEXT,exercises JSONB);`);
+    await db.exec(TRAINING_HISTORY_SCHEMA); await db.exec(TRAINING_HISTORY_SCHEMA);
     const plan=planSesionSchema.parse({titulo:'Piernas',bloques:[{tipo:'fuerza',ejercicios:[{ejercicio_id:1,series:[{reps_obj:'8',kg_obj:40}]}]}]});
     const create='SELECT fit_guardar_sesion_v2($1,$2,$3::date,NULL,$4::jsonb) AS id';
     await assert.rejects(db.query(create,[2,1,'2026-11-27',JSON.stringify(plan)]));
@@ -34,5 +39,13 @@ test('migration is repeatable; ownership, concurrent edits and offline retries p
     const done=[...args.slice(0,5),JSON.stringify({rpe_sesion:7,duracion_real_min:45,comentario:'Bien'})];
     assert.equal((await db.query<{estado:string}>(register,done)).rows[0].estado,'hecha');
     assert.equal((await db.query<{estado:string}>(register,done)).rows[0].estado,'cerrada');
+    const history = await db.query<any>('SELECT * FROM workout_logs');
+    assert.equal(history.rows.length,1,'offline retries must not duplicate native history');
+    assert.equal(history.rows[0].student_id,'00000000-0000-4000-8000-000000000003');
+    assert.equal(history.rows[0].exercises[0].sets[0].weight,40);
+    assert.equal(history.rows[0].exercises[0].sets[0].rir,2);
+    assert.equal(history.rows[0].exercises[0].sets[0].rpe,null,'do not invent RPE from RIR');
+    await db.query("UPDATE fit_sesiones SET fecha='2026-11-28' WHERE id=$1",[session.id]);
+    assert.equal((await db.query<any>('SELECT performed_on::text FROM workout_logs')).rows[0].performed_on,'2026-11-28');
   } finally {await db.close();}
 });

@@ -1,30 +1,13 @@
-# Fitness de Liftonic
+# Funciones de entrenamiento de Liftonic
 
-Integración del módulo profesor/alumno de Wellnessv1. No incluye administración de gimnasios, cobros ni vencimientos.
+Liftonic conserva sus pantallas, navegación y tema. Las rutas antiguas /fitness redirigen al panel original. No se modifica Wellness.
 
-## Acceso
+Profesor: gestión única de alumnos, rutinas semanales, planificación por fechas y bloques, plantillas, programas por fases, cuestionarios y biblioteca. La ficha del alumno reúne calendario, historial, evaluaciones, tests RM, carga, nutrición, bienestar y chat.
 
-- Profesor: `/dashboard/profesor/fitness`.
-- Alumno: `/dashboard/alumno/fitness`.
-- Los paneles existentes incluyen un enlace a las funciones nuevas. Las rutinas y registros anteriores continúan disponibles en sus pantallas originales.
+Alumno: la pestaña Entreno abre la sesión asignada; si no hay sesión usa su rutina semanal existente. El calendario permite abrir sesiones, y el progreso conserva el historial anterior. La nutrición nativa incluye códigos de barras e ingredientes para compras.
 
-Incluye sesiones por fecha y bloques, temporizadores, registro local y reintento, plantillas, programas por fases, biblioteca multimedia, cuestionarios, evaluaciones, tests de RM, carga, informes, nutrición y seguimiento.
+users y NextAuth son la autoridad de identidad. Las claves numéricas adaptan internamente las funciones de planificación. setup.ts aplica migraciones aditivas versionadas y sincroniza alumnos y ejercicios. La migración 2 agrega un trigger transaccional: cada sesión terminada actualiza una única fila de workout_logs. Los reintentos no duplican historial. Calendario, asistencia y nutrición leen el mismo registro. El cálculo de carga incorpora registros anteriores con series numéricas identificables; no inventa fechas, series ni RIR faltantes.
 
-## Datos y autorización
+Los registros anteriores no se eliminan. Las rutinas semanales mantienen su formato porque no indican fechas concretas para cada sesión. Chat, hábitos, bienestar y nutrición conservan sus tablas originales.
 
-`users` y NextAuth siguen siendo la autoridad de cuentas y contraseñas. `usuarios.liftonic_id` adapta las identidades UUID a las claves numéricas del módulo; nunca copia contraseñas. La creación y edición de alumnos escribe la cuenta original y el perfil Fitness en una transacción.
-
-`setup.ts` aplica migraciones aditivas y versionadas al primer acceso autenticado. Usa bloqueo transaccional para evitar inicializaciones simultáneas. Importa la biblioteca multimedia y la anamnesis sin modificar los originales. No convierte automáticamente las rutinas antiguas en sesiones con fechas ni mezcla los historiales anteriores con las métricas nuevas: esa migración requiere resolver las fechas y la correspondencia de registros antes de activar el espacio nuevo como pantalla principal.
-
-Las rutas verifican rol y pertenencia de cada alumno. Las funciones SQL protegen sesiones con resultados, versiones y reintentos del registro. Los datos locales del entrenamiento incluyen la identidad de la cuenta en su clave.
-
-R2, VAPID y Gemini usan la configuración existente. Las notificaciones de descanso y de eventos están integradas; las preferencias de recordatorios programados no se exponen porque esta integración todavía no incorpora un servicio cron. El análisis de alimentos requiere proveedor configurado y habilitación por alumno.
-
-## Verificación
-
-- `npm run typecheck`
-- `npm run test:fitness` — lógica funcional, permisos, API de RM, migraciones repetibles y puente de cuentas, con PostgreSQL temporal PGlite.
-- `node tests/fitness-browser.mjs` — Chrome local, APIs simuladas: empezar, registrar una serie, recargar y continuar desde un teléfono.
-- `npm run build`
-
-Las pruebas no usan cuentas ni bases de producción. Antes de integrar en la rama principal, validar sobre una copia de datos reales la transición desde las rutinas anteriores y los servicios externos configurados.
+Validación: npm run typecheck; npm run test:fitness; node tests/fitness-browser.mjs; node tests/fitness-native-browser.mjs; npm run build. Los tests usan datos temporales y APIs simuladas. Los servicios de IA, carga multimedia y notificaciones requieren sus credenciales configuradas.

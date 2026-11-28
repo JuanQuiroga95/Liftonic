@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
         RETURNING cliente_id`
       const usuarios = await sql`SELECT usuario_id FROM fit_clientes WHERE id = ANY(${ids}::int[]) AND activo`
       await Promise.all((usuarios as any[]).map(u => sendPushToUser(sql, u.usuario_id, {
-        title: '📝 Tu profe te mandó un cuestionario', body: `${q.titulo} · son un par de minutos`, url: '/dashboard/alumno/fitness', tag: `fit-cuestionario-${q.id}`,
+        title: '📝 Tu profe te mandó un cuestionario', body: `${q.titulo} · son un par de minutos`, url: '/dashboard/alumno', tag: `fit-cuestionario-${q.id}`,
       }).catch(() => null)))
       return NextResponse.json({ ok: true, enviados: (nuevos as any[]).length, recordados: ids.length - (nuevos as any[]).length })
     }
@@ -133,7 +133,7 @@ export async function PATCH(req: NextRequest) {
     try { respuestas = validarRespuestas(e.preguntas as Pregunta[], body?.respuestas || {}) } catch (err) { throw new ErrorFit(err instanceof Error ? err.message : 'Revisá las respuestas.') }
     await sql`UPDATE fit_cuestionario_envios SET respuestas = ${JSON.stringify(respuestas)}::jsonb, respondido_at = NOW() WHERE id = ${e.id}`
     const [u] = await sql`SELECT u.nombre FROM fit_clientes c JOIN usuarios u ON u.id = c.usuario_id WHERE c.id = ${c.id}`
-    await sendPushToUser(sql, e.profe_id, { title: `📝 ${u?.nombre || 'Un cliente'} respondió «${e.titulo}»`, body: 'Mirá las respuestas en Cuestionarios.', url: '/dashboard/profesor/fitness', tag: `fit-respuesta-${e.id}` }).catch(() => null)
+    await sendPushToUser(sql, e.profe_id, { title: `📝 ${u?.nombre || 'Un cliente'} respondió «${e.titulo}»`, body: 'Mirá las respuestas en Cuestionarios.', url: '/dashboard/profesor', tag: `fit-respuesta-${e.id}` }).catch(() => null)
     return NextResponse.json({ ok: true })
   } catch (e) {
     if (faltaMigracionFit(e)) return migracion()

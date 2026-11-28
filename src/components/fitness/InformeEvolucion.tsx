@@ -11,7 +11,7 @@ import { fitApi, mensajeError } from './api'
 
 const PERIODOS = [['30', '30 días'], ['90', '3 meses'], ['180', '6 meses'], ['todo', 'Todo']] as const
 
-export default function InformeEvolucion({ cliente }: { cliente: { id: number; nombre: string; objetivo?: string; foto_url?: string; telefono?: string } }) {
+export default function InformeEvolucion({ cliente, studentId }: { studentId?: string; cliente: { id: number; nombre: string; objetivo?: string; foto_url?: string; telefono?: string } }) {
   const [dias, setDias] = useState<string>('90')
   const [ocupado, setOcupado] = useState<'pdf' | 'wa' | null>(null)
   const [error, setError] = useState('')
@@ -22,7 +22,7 @@ export default function InformeEvolucion({ cliente }: { cliente: { id: number; n
       fitApi(`evaluaciones?${q}`),
       fitApi(`tests-rm?${q}`).catch(() => ({ tests: [] })),
       fitApi(`progreso?${q}&hoy=${hoy}`).catch(() => null),
-      fitApi(`bienestar?${q}&hoy=${hoy}`).catch(() => ({ checkins: [], dolores: [] })),
+      (studentId ? fetch(`/api/fit/checkin?student_id=${encodeURIComponent(studentId)}&hoy=${hoy}`).then(async r => {if(!r.ok) throw new Error('No se pudo cargar el bienestar');return r.json();}) : fitApi(`bienestar?${q}&hoy=${hoy}`)),
     ])
     const evaluaciones = e.evaluaciones || []
     // «Todo»: desde la primera evaluación (vienen de la más nueva a la más vieja).

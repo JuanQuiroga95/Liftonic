@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 import {PGlite} from '@electric-sql/pglite';
+import {TRAINING_HISTORY_SCHEMA} from '../src/lib/fit/training-schema.ts';
 import {FITNESS_MIGRATIONS} from '../src/lib/fitness/migrations.ts';
 test('Liftonic identity bridge preserves passwords, maps ownership, imports media and repeats without duplicates',async()=>{
  const db=new PGlite();
@@ -16,10 +17,11 @@ test('Liftonic identity bridge preserves passwords, maps ownership, imports medi
    INSERT INTO exercises VALUES('00000000-0000-4000-8000-000000000003','Sentadilla','Técnica propia');
    INSERT INTO exercise_media VALUES('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000003','LINK','https://media.example/video.mp4');
    INSERT INTO anamnesis VALUES('00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002',true,'Fuerza');`);
+  await db.exec(`CREATE TABLE workout_logs(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),student_id UUID,routine_title TEXT,day_name TEXT,performed_on DATE,comment TEXT,exercises JSONB);`);
   const client={query:async(sql:string,args?:unknown[])=>/pg_advisory_xact_lock/.test(sql)?{rows:[]}:args?.length?db.query(sql,args):(await db.exec(sql)).at(-1)||{rows:[]},release:()=>{}};
   const code=ts.transpileModule(fs.readFileSync('src/lib/fitness/setup.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
   const mod={exports:{} as {syncAccounts:(id:string)=>Promise<any>}};
-  new Function('require','module','exports',code)((id:string)=>id==='@/lib/db'?{pool:{connect:async()=>client}}:{FITNESS_MIGRATIONS},mod,mod.exports);
+  new Function('require','module','exports',code)((id:string)=>id==='@/lib/db'?{pool:{connect:async()=>client}}:id.includes('training-schema')?{TRAINING_HISTORY_SCHEMA}:id.includes('fit/schema')?{ensureFitSchema:async()=>{}}:{FITNESS_MIGRATIONS:[...FITNESS_MIGRATIONS,"INSERT INTO fit_ejercicios(nombre,nombre_normalizado,origen) VALUES('Sentadilla','sentadilla','liftonic') ON CONFLICT DO NOTHING"]},mod,mod.exports);
   const id='00000000-0000-4000-8000-000000000002';
   const first=await mod.exports.syncAccounts(id);
   const again=await mod.exports.syncAccounts(id);

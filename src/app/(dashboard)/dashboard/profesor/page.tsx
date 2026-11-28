@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { TrainingFeatures } from '@/components/fit/TrainingFeatures';
 import RoutineBuilder from "./RoutineBuilder";
 import { useRouter } from "next/navigation";
 import { SemaforoChip } from "@/components/fit/Bienestar";
@@ -60,7 +61,7 @@ export default function ProfessorDashboard() {
         <div>
           <h1 style={{ color: 'var(--foreground)', fontSize: '2rem', margin: '0 0 1rem 0' }}>Panel de Profesor</h1>
           <div className="fx-pill-tabs" role="tablist" aria-label="Secciones">
-            {([['alumnos', 'Mis Alumnos'], ['rutinas', 'Constructor de Rutinas'], ['ejercicios', 'Biblioteca Ejercicios'], ['perfil', 'Mi Perfil']] as const).map(([key, label]) => (
+            {([['alumnos', 'Mis Alumnos'], ['rutinas', 'Constructor de Rutinas'], ['ejercicios', 'Biblioteca Ejercicios'], ['planificacion', 'Planificación'], ['programas', 'Programas'], ['plantillas', 'Plantillas'], ['cuestionarios', 'Cuestionarios'], ['perfil', 'Mi Perfil']] as const).map(([key, label]) => (
               <button key={key} role="tab" aria-selected={activeTab === key} className={activeTab === key ? 'is-active' : ''} onClick={() => setActiveTab(key)}>{label}</button>
             ))}
           </div>
@@ -93,6 +94,10 @@ export default function ProfessorDashboard() {
           {activeTab === 'alumnos' && <StudentManager students={students} onReload={fetchAlumnos} />}
           {activeTab === 'ejercicios' && <ExerciseLibrary exercises={exercises} onReload={fetchEjercicios} />}
           {activeTab === 'rutinas' && <RoutineBuilder students={students} exercises={exercises} onRefreshExercises={fetchEjercicios} />}
+          {activeTab === 'planificacion' && <TrainingFeatures section="planning"/>}
+          {activeTab === 'programas' && <TrainingFeatures section="programs"/>}
+          {activeTab === 'plantillas' && <TrainingFeatures section="templates"/>}
+          {activeTab === 'cuestionarios' && <TrainingFeatures section="questions"/>}
           {activeTab === 'perfil' && <ProfessorProfile profile={profile} onReload={fetchProfile} />}
         </>
       )}

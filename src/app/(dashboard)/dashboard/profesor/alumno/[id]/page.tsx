@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { TrainingFeatures } from '@/components/fit/TrainingFeatures';
 import RoutineBuilder from "../../RoutineBuilder";
 import { REST_OPTIONS, formatRest } from "@/lib/rest";
 import { BienestarProfe } from "@/components/fit/Bienestar";
@@ -13,7 +14,7 @@ import { NutricionProfe } from "@/components/fit/Nutricion";
 // Pestañas de la ficha del alumno. Las nuevas (entrenos, calendario, bienestar, nutrición y chat)
 // vienen del Fitness de Wellness.
 const STUDENT_TABS = [
-  ['rutina', 'Rutina Activa'], ['entrenos', 'Entrenos hechos'], ['calendario', 'Calendario'], ['bienestar', 'Bienestar'],
+  ['planificacion', 'Planificación'], ['programa', 'Programa'], ['evaluaciones', 'Evaluaciones'], ['carga', 'Carga'], ['rutina', 'Rutina Activa'], ['entrenos', 'Entrenos hechos'], ['calendario', 'Calendario'], ['bienestar', 'Bienestar'],
   ['nutricion', 'Nutrición'], ['chat', 'Chat'], ['historial', 'Historial de Rutinas'], ['encuesta', 'Encuesta'], ['metricas', 'Métricas y RM'],
 ] as const;
 
@@ -271,6 +272,10 @@ export default function StudentDetailView() {
       </div>
 
       <div key={activeTab} className="fx-tab-panel">
+        {activeTab === 'planificacion' && <TrainingFeatures section="planning" studentId={id}/>}
+        {activeTab === 'programa' && <TrainingFeatures section="programs" studentId={id}/>}
+        {activeTab === 'evaluaciones' && <TrainingFeatures section="evaluations" studentId={id}/>}
+        {activeTab === 'carga' && <TrainingFeatures section="load" studentId={id}/>}
         {activeTab === 'entrenos' && <HistorialEntrenos studentId={id} />}
         {activeTab === 'calendario' && <CalendarioFit studentId={id} />}
         {activeTab === 'bienestar' && <BienestarProfe studentId={id} />}

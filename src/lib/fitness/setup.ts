@@ -1,3 +1,5 @@
+import { ensureFitSchema } from '@/lib/fit/schema';
+import { TRAINING_HISTORY_SCHEMA } from '@/lib/fit/training-schema';
 import { pool } from '@/lib/db';
 import { FITNESS_MIGRATIONS } from './migrations';
 
@@ -6,6 +8,7 @@ export function ensureFitness() {
   return ready ??= migrate().catch(e => { ready = undefined; throw e; });
 }
 async function migrate() {
+  await ensureFitSchema();
   const db = await pool.connect();
   try {
     await db.query('BEGIN');
@@ -21,6 +24,11 @@ async function migrate() {
         CREATE TABLE IF NOT EXISTS fitness_legacy_imports (source TEXT NOT NULL, source_id UUID NOT NULL, target_id INTEGER, PRIMARY KEY(source,source_id));
         ALTER TABLE fit_ejercicios ADD COLUMN IF NOT EXISTS liftonic_id UUID UNIQUE;
         INSERT INTO fitness_schema_versions(version) VALUES(1)`);
+    }
+    const v2 = await db.query('SELECT version FROM fitness_schema_versions WHERE version=2');
+    if (!v2.rows.length) {
+      await db.query(TRAINING_HISTORY_SCHEMA);
+      await db.query('INSERT INTO fitness_schema_versions(version) VALUES(2)');
     }
     await db.query('COMMIT');
   } catch (e) { await db.query('ROLLBACK'); throw e; }
@@ -46,11 +54,19 @@ export async function syncAccounts(userId: string) {
       ON CONFLICT(usuario_id) DO UPDATE SET profe_id=EXCLUDED.profe_id`);
     await db.query(`UPDATE usuarios a SET activo=false WHERE a.liftonic_id IS NULL`);
     // Share the existing exercise library without changing any source exercise or video.
+    await db.query(`UPDATE fit_ejercicios x SET liftonic_id=e.id
+      FROM (SELECT DISTINCT ON(lower(trim(name))) id,name FROM exercises ORDER BY lower(trim(name)),id) e
+      WHERE x.profe_id IS NULL AND x.liftonic_id IS NULL AND x.nombre_normalizado=lower(trim(e.name))
+        AND NOT EXISTS(SELECT 1 FROM fit_ejercicios mapped WHERE mapped.liftonic_id=e.id)`);
     await db.query(`INSERT INTO fit_ejercicios(liftonic_id,nombre,nombre_normalizado,descripcion,origen,media,video_url,video_tipo)
       SELECT e.id,left(e.name,200),lower(trim(e.name)),COALESCE(to_jsonb(e)->>'description',''),'liftonic',
         COALESCE(m.media,'[]'::jsonb),m.media->0->>'url',m.media->0->>'type'
       FROM exercises e LEFT JOIN LATERAL(SELECT jsonb_agg(jsonb_build_object('type',CASE WHEN em.url ~* '\\.(mp4|webm|mov)(\\?|$)' THEN 'UPLOAD' ELSE em.type::text END,'url',em.url) ORDER BY em.id) AS media FROM exercise_media em WHERE em.exercise_id=e.id) m ON true
       WHERE NOT EXISTS(SELECT 1 FROM fit_ejercicios x WHERE x.liftonic_id=e.id) ON CONFLICT DO NOTHING`);
+    await db.query(`UPDATE fit_ejercicios x SET nombre=left(e.name,200),descripcion=COALESCE(to_jsonb(e)->>'description',''),
+      media=COALESCE(m.media,'[]'::jsonb),video_url=m.media->0->>'url',video_tipo=m.media->0->>'type'
+      FROM exercises e LEFT JOIN LATERAL(SELECT jsonb_agg(jsonb_build_object('type',CASE WHEN em.url ~* '\\.(mp4|webm|mov)(\\?|$)' THEN 'UPLOAD' ELSE em.type::text END,'url',em.url) ORDER BY em.id) AS media FROM exercise_media em WHERE em.exercise_id=e.id) m ON true
+      WHERE x.liftonic_id=e.id`);
     await db.query(`INSERT INTO fit_anamnesis(cliente_id,profe_id,datos)
       SELECT c.id,c.profe_id,to_jsonb(a) FROM anamnesis a JOIN usuarios u ON u.liftonic_id=a.user_id JOIN fit_clientes c ON c.usuario_id=u.id
       WHERE COALESCE((to_jsonb(a)->>'is_active')::boolean,true) AND NOT EXISTS(SELECT 1 FROM fit_anamnesis f WHERE f.cliente_id=c.id)

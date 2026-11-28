@@ -1,3 +1,4 @@
+import { ensureFitness } from '@/lib/fitness/setup';
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { fitUser, fitStudent, fitErrorResponse, FitError, requireDate } from '@/lib/fit/access';
@@ -16,13 +17,14 @@ export async function GET(request: Request) {
     const student = await fitStudent(user, q.get('student_id'));
     const fecha = requireDate(q.get('fecha'));
 
+    await ensureFitness();
     const [logs, plan, perfil, entreno, habitos, recientes] = await Promise.all([
       query(`SELECT id, momento, items, created_at FROM nutrition_logs WHERE student_id = $1 AND fecha = $2 ORDER BY created_at`, [student.id, fecha]),
       query(`SELECT kcal_obj::float, prot_g::float, carb_g::float, grasa_g::float, obj_entreno FROM nutrition_plans
              WHERE student_id = $1 AND desde <= $2 ORDER BY desde DESC, id DESC LIMIT 1`, [student.id, fecha]),
       query('SELECT respuestas, meta FROM nutrition_profiles WHERE student_id = $1', [student.id]),
       query(`SELECT (EXISTS (SELECT 1 FROM workout_logs WHERE student_id = $1 AND performed_on = $2)
-                  OR EXISTS (SELECT 1 FROM planned_attendance WHERE student_id = $1 AND date = $2)) AS entrena`, [student.id, fecha]),
+                  OR EXISTS (SELECT 1 FROM planned_attendance WHERE student_id = $1 AND date = $2) OR EXISTS (SELECT 1 FROM fit_sesiones s JOIN fit_clientes c ON c.id=s.cliente_id JOIN usuarios u ON u.id=c.usuario_id WHERE u.liftonic_id=$1 AND s.fecha=$2 AND s.estado<>'salteada')) AS entrena`, [student.id, fecha]),
       query('SELECT pasos FROM daily_habits WHERE student_id = $1 AND fecha = $2', [student.id, fecha]),
       user.role === 'ALUMNO'
         ? query(`SELECT momento, items FROM nutrition_logs WHERE student_id = $1 AND fecha >= $2 ORDER BY created_at DESC LIMIT 200`, [student.id, restarDias(fecha, 30)])

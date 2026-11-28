@@ -139,7 +139,7 @@ export function HistorialEntrenos({ studentId }: { studentId?: string }) {
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
 /** Calendario del mes: entrenos hechos, días planificados, readiness, hábitos y calorías. */
-export function CalendarioFit({ studentId }: { studentId?: string }) {
+export function CalendarioFit({ studentId, onEntrenar }: { studentId?: string; onEntrenar?: (id: number) => void }) {
   const hoy = todayLocal();
   const [mes, setMes] = useState(hoy.slice(0, 7));
   const [dias, setDias] = useState<Record<string, any>>({});
@@ -231,6 +231,7 @@ export function CalendarioFit({ studentId }: { studentId?: string }) {
           {sel?.habits && <span className="fx-chip">💧 {sel.habits.vasos} vasos{sel.habits.sueno != null ? ` · 😴 ${sel.habits.sueno} h` : ''}{sel.habits.pasos != null ? ` · 👣 ${sel.habits.pasos.toLocaleString('es-AR')}` : ''}</span>}
           {sel?.kcal != null && <span className="fx-chip">🍽️ {sel.kcal} kcal registradas</span>}
         </div>
+        {sel?.sessions?.map((s: any) => <div key={s.id} className="cal-entreno"><strong>{s.titulo}</strong><p>{s.hora?.slice(0,5)} · {s.estado === 'hecha' ? 'Completado' : 'Programado'}</p>{esAlumno && s.estado !== 'hecha' && onEntrenar && <button className="btn-primary" onClick={() => onEntrenar(s.id)}>Abrir entrenamiento</button>}</div>)}
         {sel?.workouts?.length ? sel.workouts.map((w: any) => (
           <div key={w.id} className="cal-entreno">
             <div className="cal-entreno-head"><Dumbbell size={16} /><strong>{w.day_name}</strong><small>{w.routine_title}</small></div>

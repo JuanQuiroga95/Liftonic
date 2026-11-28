@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { FeatureSurface } from './TrainingFeatures';
+import { listaCompras } from '@/lib/fitness/compras';
+import { lunesDe } from '@/lib/fitness/sesiones';
+const BarcodeScanner = dynamic(() => import('@/components/fitness/EscanerBarras'), {ssr:false});
+import { useCallback, useEffect, useState } from 'react';
 import { Camera, Image as ImageIcon, PenLine, Search, Star, Plus, Trash2, X, Sparkles, Calculator } from 'lucide-react';
 import {
   MOMENTOS, ETIQUETA_MOMENTO, ICONO_MOMENTO, macrosDe, totales, momentosDelDia, conRegistrados,
@@ -133,6 +138,7 @@ export function NutricionAlumno() {
       </div>
 
       <ResumenDia d={d} />
+      <ShoppingList plans={[info.plan, ...(info.historial || [])].filter(Boolean)} date={fecha}/>
 
       <section className="fx-card">
         <div className="fx-fila-titulo">
@@ -194,7 +200,7 @@ const PROPIO_VACIO = { nombre: '', kcal: '', prot: '', carb: '', grasa: '', porc
 function AgregarComida({ momento, fecha, scan, sugerencias, onCerrar, onGuardado }: {
   momento: Momento; fecha: string; scan: any; sugerencias: (ItemNutri & { veces: number })[]; onCerrar: () => void; onGuardado: () => void;
 }) {
-  const [modo, setModo] = useState<'buscar' | 'foto' | 'texto' | 'frecuentes' | 'propio'>(sugerencias.length ? 'frecuentes' : 'buscar');
+  const [modo, setModo] = useState<'buscar' | 'foto' | 'texto' | 'frecuentes' | 'propio' | 'barras'>(sugerencias.length ? 'frecuentes' : 'buscar');
   const [items, setItems] = useState<Borrador[]>([]);
   const [q, setQ] = useState('');
   const [resultados, setResultados] = useState<Alimento[]>([]);
@@ -215,6 +221,18 @@ function AgregarComida({ momento, fecha, scan, sugerencias, onCerrar, onGuardado
     vibrar(8);
     setItems(xs => [...xs, { key: `${a.id}-${Date.now()}-${xs.length}`, alimento: a, nombre: a.nombre, gramos: gramos || a.porciones?.[0]?.gramos || 100 }]);
   };
+  const leerCodigo = useCallback(async (codigo: string) => {
+    setError(''); setAnalizando(true);
+    try {
+      const response = await fetch('/api/fitness/alimentos?barras=' + encodeURIComponent(codigo));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo consultar el producto');
+      if (!data.alimento) throw new Error('Producto no encontrado. Podés cargarlo manualmente.');
+      const a = {...data.alimento, id: 'barcode-' + codigo};
+      setItems(xs => [...xs, {key: 'barcode-' + Date.now(), alimento:a, nombre:a.nombre, gramos:a.porciones?.[0]?.gramos || 100}]);
+      setModo('buscar');
+    } catch(e) {setError(mensajeError(e));} finally {setAnalizando(false);}
+  }, []);
   const cambiar = (key: string, c: Partial<Borrador>) => setItems(xs => xs.map(x => x.key === key ? { ...x, ...c } : x));
 
   async function analizar(tipo: 'foto' | 'texto', imagen?: string) {
@@ -256,6 +274,7 @@ function AgregarComida({ momento, fecha, scan, sugerencias, onCerrar, onGuardado
   const MODOS = [
     ['frecuentes', 'Frecuentes', Star, sugerencias.length > 0],
     ['buscar', 'Buscar', Search, true],
+    ['barras', 'Código de barras', Camera, true],
     ['foto', 'Foto IA', Camera, !!scan?.habilitada],
     ['texto', 'Escribir IA', PenLine, !!scan?.habilitada],
     ['propio', 'Nuevo alimento', Plus, true],
@@ -275,6 +294,7 @@ function AgregarComida({ momento, fecha, scan, sugerencias, onCerrar, onGuardado
         </div>
 
         <div className="fx-modal-cuerpo">
+          {modo === 'barras' && <FeatureSurface>{analizando ? <p>Buscando producto…</p> : <BarcodeScanner onCodigo={leerCodigo} onCerrar={() => setModo('buscar')}/>}</FeatureSurface>}
           {modo === 'frecuentes' && (
             <ul className="nu-resultados">{sugerencias.map((s, i) => (
               <li key={i}><button type="button" onClick={() => {
@@ -612,6 +632,12 @@ function PlanEditor({ studentId, plan, perfil, onCancelar, onGuardado }: { stude
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
 
+  const [templates,setTemplates]=useState<any[]>([]);
+  const [templateName,setTemplateName]=useState('');
+  const [templateSaving,setTemplateSaving]=useState(false);
+  useEffect(()=>{fitApi('nutrition/templates').then(d=>setTemplates(d.templates)).catch(e=>setError(mensajeError(e)));},[]);
+  function useTemplate(id:string){const t=templates.find(x=>String(x.id)===id)?.data;if(!t)return;setObj({kcal_obj:n(t.kcal_obj),prot_g:n(t.prot_g),carb_g:n(t.carb_g),grasa_g:n(t.grasa_g)});setObjE({kcal_obj:n(t.obj_entreno?.kcal_obj),prot_g:n(t.obj_entreno?.prot_g),carb_g:n(t.obj_entreno?.carb_g),grasa_g:n(t.obj_entreno?.grasa_g)});setConEntreno(!!t.obj_entreno);setGuia(t.guia);setComidas(t.comidas);}
+  async function saveTemplate(){setTemplateSaving(true);setError('');try{const d=await fitApi('nutrition/templates','POST',{name:templateName,data:{...obj,obj_entreno:conEntreno?objE:null,guia,comidas}});setTemplates(xs=>[...xs,d.template]);setTemplateName('');}catch(e){setError(mensajeError(e));}finally{setTemplateSaving(false);}}
   const gasto = gastoEnergetico({ peso: Number(datos.peso), altura: Number(datos.altura), edad: Number(datos.edad), sexo: datos.sexo, actividad: Number(datos.actividad) });
   const numero = (v: string) => (v === '' ? null : Number(v));
   const cambiarComida = (i: number, c: Partial<ComidaPlan>) => setComidas(xs => xs.map((x, j) => j === i ? { ...x, ...c } : x));
@@ -632,6 +658,7 @@ function PlanEditor({ studentId, plan, perfil, onCancelar, onGuardado }: { stude
   return (
     <section className="fx-card nu-editor">
       <h3>Plan de alimentación</h3>
+      <details className="fx-card"><summary>Plantillas reutilizables</summary><p className="fx-nota">Cargá una plantilla, ajustala para este alumno y guardá el plan.</p><label className="fx-campo">Usar plantilla<select value="" onChange={e=>useTemplate(e.target.value)}><option value="">Seleccionar…</option>{templates.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><label className="fx-campo">Guardar este plan como plantilla<input value={templateName} maxLength={150} onChange={e=>setTemplateName(e.target.value)}/></label><button className="btn-ghost" type="button" disabled={!templateName.trim()||templateSaving} onClick={()=>void saveTemplate()}>{templateSaving?'Guardando…':'Guardar plantilla'}</button></details>
       <label className="fx-campo">Vigente desde<input type="date" value={desde} onChange={e => setDesde(e.target.value)} /></label>
 
       <div className="fx-fila-titulo"><span className="fx-label">Objetivo diario (opcional: sin números es una guía cualitativa)</span>
@@ -667,6 +694,7 @@ function PlanEditor({ studentId, plan, perfil, onCancelar, onGuardado }: { stude
           <label className="fx-campo">Descripción<textarea className="fx-textarea" rows={2} value={c.descripcion} onChange={e => cambiarComida(i, { descripcion: e.target.value })} /></label>
           <label className="fx-campo">Porciones<input value={c.porciones} onChange={e => cambiarComida(i, { porciones: e.target.value })} placeholder="Ej.: 150 g de pollo, 1 taza de arroz" /></label>
           <label className="fx-campo">Alternativas (una por línea)<textarea className="fx-textarea" rows={2} value={c.alternativas.join('\n')} onChange={e => cambiarComida(i, { alternativas: e.target.value.split('\n') })} /></label>
+          <fieldset><legend>Ingredientes para la lista de compras</legend>{(c.ingredientes || []).map((ing,j) => <div key={j} className="fx-grid-4"><label className="fx-campo">Ingrediente<input value={ing.nombre} onChange={e => cambiarComida(i,{ingredientes:c.ingredientes!.map((x,k)=>k===j?{...x,nombre:e.target.value}:x)})}/></label><label className="fx-campo">Cantidad<input type="number" min="0" step="any" value={ing.cantidad || ''} onChange={e => cambiarComida(i,{ingredientes:c.ingredientes!.map((x,k)=>k===j?{...x,cantidad:Number(e.target.value)}:x)})}/></label><label className="fx-campo">Unidad<input value={ing.unidad} placeholder="g, ml, unidades" onChange={e => cambiarComida(i,{ingredientes:c.ingredientes!.map((x,k)=>k===j?{...x,unidad:e.target.value}:x)})}/></label><button type="button" className="btn-ghost" onClick={()=>cambiarComida(i,{ingredientes:c.ingredientes!.filter((_,k)=>k!==j)})}>Quitar ingrediente</button></div>)}<button type="button" className="btn-ghost" onClick={()=>cambiarComida(i,{ingredientes:[...(c.ingredientes||[]),{nombre:'',cantidad:0,unidad:'g'}]})}>Agregar ingrediente</button></fieldset>
           <button type="button" className="btn-danger" onClick={() => setComidas(xs => xs.filter((_, j) => j !== i))}>Quitar comida</button>
         </div>
       ))}
@@ -679,4 +707,9 @@ function PlanEditor({ studentId, plan, perfil, onCancelar, onGuardado }: { stude
       </div>
     </section>
   );
+}
+
+function ShoppingList({plans,date}:{plans:any[];date:string}) {
+  const result=listaCompras(plans.map(p=>({...p,hasta:null})),lunesDe(date));
+  return <details className="fx-card"><summary>Lista de compras semanal</summary><p className="fx-nota">Ingredientes para {result.dias} días según tu plan.</p>{result.items.map((i,n)=><label className="fx-campo" key={date+'-'+n}><span><input type="checkbox"/> {i.nombre}: {i.cantidad} {i.unidad}</span></label>)}{result.pendientes.length>0&&<p>Faltan cantidades de ingredientes en: {result.pendientes.join(', ')}.</p>}{!result.dias&&<p>Tu profesor todavía no asignó un plan para esta semana.</p>}</details>;
 }

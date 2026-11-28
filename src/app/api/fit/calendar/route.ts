@@ -1,3 +1,4 @@
+import { ensureFitness } from '@/lib/fitness/setup';
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { fitUser, fitStudent, fitErrorResponse, FitError } from '@/lib/fit/access';
@@ -6,6 +7,7 @@ export const dynamic = 'force-dynamic';
 
 type Dia = {
   workouts: { id: string; day_name: string; routine_title: string; exercises: any[]; legacy?: boolean }[];
+  sessions: {id:number; titulo:string; hora:string|null; estado:string}[];
   planned: boolean;
   checkin: { puntaje: number; dolores: number } | null;
   habits: { vasos: number; sueno: number | null; pasos: number | null } | null;
@@ -21,10 +23,11 @@ export async function GET(request: Request) {
     const student = await fitStudent(user, q.get('student_id'));
     const month = q.get('month') || '';
     if (!/^\d{4}-\d{2}$/.test(month)) throw new FitError('Mes inválido');
+    await ensureFitness();
     const params = [student.id, `${month}-01`];
     const RANGO = `BETWEEN $2::date AND ($2::date + INTERVAL '1 month' - INTERVAL '1 day')`;
 
-    const [logs, legacy, planned, checkins, habits, nutri] = await Promise.all([
+    const [logs, legacy, planned, checkins, habits, nutri, sessions] = await Promise.all([
       query(`SELECT id, to_char(performed_on, 'YYYY-MM-DD') AS fecha, day_name, routine_title, exercises
              FROM workout_logs WHERE student_id = $1 AND performed_on ${RANGO} ORDER BY created_at`, params),
       // Días guardados antes del historial detallado: la fecha es aproximada (inicio de rutina + semana)
@@ -47,10 +50,13 @@ export async function GET(request: Request) {
       query(`SELECT to_char(fecha, 'YYYY-MM-DD') AS fecha, SUM((i->>'kcal')::numeric)::int AS kcal
              FROM nutrition_logs, jsonb_array_elements(items) i
              WHERE student_id = $1 AND fecha ${RANGO} GROUP BY fecha`, params),
+      query(`SELECT s.id,s.titulo,s.hora::text,s.estado,s.fecha::text FROM fit_sesiones s
+        JOIN fit_clientes c ON c.id=s.cliente_id JOIN usuarios u ON u.id=c.usuario_id
+        WHERE u.liftonic_id=$1 AND s.fecha ${RANGO} AND s.estado<>'salteada' ORDER BY s.hora,s.id`, params),
     ]);
 
     const days: Record<string, Dia> = {};
-    const dia = (f: string) => days[f] || (days[f] = { workouts: [], planned: false, checkin: null, habits: null, kcal: null });
+    const dia = (f: string) => days[f] || (days[f] = { workouts: [], sessions: [], planned: false, checkin: null, habits: null, kcal: null });
     for (const r of logs.rows) dia(r.fecha).workouts.push({ id: r.id, day_name: r.day_name, routine_title: r.routine_title, exercises: r.exercises });
     for (const r of legacy.rows) dia(r.fecha).workouts.push({ id: r.id, day_name: r.day_name, routine_title: r.routine_title, exercises: r.exercises, legacy: true });
     for (const r of planned.rows) dia(r.fecha).planned = true;
@@ -58,6 +64,7 @@ export async function GET(request: Request) {
     for (const r of habits.rows) dia(r.fecha).habits = { vasos: r.vasos, sueno: r.sueno, pasos: r.pasos };
     for (const r of nutri.rows) dia(r.fecha).kcal = r.kcal;
 
+    for (const r of sessions.rows) { dia(r.fecha).sessions.push(r); if (r.estado !== 'hecha') dia(r.fecha).planned = true; }
     return NextResponse.json({ month, days });
   } catch (err) {
     return fitErrorResponse(err);

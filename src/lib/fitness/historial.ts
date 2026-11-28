@@ -20,6 +20,23 @@ export async function historialCliente(sql: Sql, clienteId: number): Promise<{ s
       FROM fit_ejercicio_rpe r JOIN fit_sesion_ejercicios e ON e.id=r.sesion_ejercicio_id JOIN fit_sesion_bloques b ON b.id=e.bloque_id
       JOIN fit_sesiones s ON s.id=b.sesion_id JOIN fit_ejercicios x ON x.id=e.ejercicio_id WHERE s.cliente_id=${clienteId}`,
   ])
+  const old = await sql`SELECT w.id,w.performed_on::text AS fecha,w.day_name,w.exercises
+    FROM workout_logs w JOIN usuarios u ON u.liftonic_id=w.student_id JOIN fit_clientes c ON c.usuario_id=u.id
+    WHERE c.id=${clienteId} AND w.source_session_id IS NULL ORDER BY w.performed_on,w.id`;
+  const library = await sql`SELECT id,liftonic_id,nombre,grupo_muscular_principal,grupos_secundarios FROM fit_ejercicios WHERE liftonic_id IS NOT NULL`;
+  for (const [index, log] of old.entries()) {
+    const id = -(index + 1); // Internal reference only; native history keeps its UUID.
+    sesiones.push({id,fecha:log.fecha,estado:'hecha',titulo:log.day_name});
+    for (const e of log.exercises || []) {
+      const ex=library.find(x=>x.liftonic_id===e.exercise_id) || library.find(x=>x.nombre===e.name);
+      if (!ex) continue;
+      for(const set of e.sets || []) {
+        if (!set.done || set.weight==null || !/^\d+$/.test(String(set.reps))) continue;
+        series.push({sesion_id:id,fecha:log.fecha,ejercicio_id:ex.id,ejercicio:ex.nombre,grupo:ex.grupo_muscular_principal,secundarios:ex.grupos_secundarios,tipo:set.type||'efectiva',kg:Number(set.weight),reps:Number(set.reps),rir:set.rir??null});
+        if(set.rpe!=null) rpes.push({sesion_id:id,fecha:log.fecha,ejercicio_id:ex.id,ejercicio:ex.nombre,rpe:Number(set.rpe)});
+      }
+    }
+  }
   return { sesiones: sesiones as SesionHist[], series: series as SerieHist[], rpes: rpes as any[] }
 }
 
@@ -51,7 +68,7 @@ export async function avisarCierre(clienteId: number, sesionId: number): Promise
     if (prefs.push && prefs.logros && (nuevosRecords.length || nuevas.length)) {
       await sendPushToUser(sql, c.usuario_id, {
         title: nuevosRecords.length ? '🏆 ¡Nuevo récord!' : '🥇 ¡Nueva medalla!',
-        body: [...nuevosRecords, ...nuevas.map(n => `Medalla: ${n}`)].slice(0, 3).join(' · '), url: '/dashboard/alumno/fitness', tag: `fit-logro-${sesionId}`,
+        body: [...nuevosRecords, ...nuevas.map(n => `Medalla: ${n}`)].slice(0, 3).join(' · '), url: '/dashboard/alumno', tag: `fit-logro-${sesionId}`,
       })
     }
     const profe = await prefsFit(sql, c.profe_id)
@@ -74,7 +91,7 @@ export async function avisarCambios(clienteIds: number[]) {
       const hoy = getTodayInTZ(prefs.timezone)
       if (await wasAlreadySent(sql, c.usuario_id, 'fit_cambios', hoy)) return
       await markAsSent(sql, c.usuario_id, 'fit_cambios', hoy)
-      await sendPushToUser(sql, c.usuario_id, { title: 'Plan actualizado', body: variante('cambios', hoy), url: '/dashboard/alumno/fitness', tag: 'fit-cambios' })
+      await sendPushToUser(sql, c.usuario_id, { title: 'Plan actualizado', body: variante('cambios', hoy), url: '/dashboard/alumno', tag: 'fit-cambios' })
     }))
   } catch (e) { console.error('[fit] aviso de cambios', e) }
 }

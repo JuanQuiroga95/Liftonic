@@ -33,11 +33,11 @@ export function avisosDelMomento(p: { ahora: string; hoy: string; esDomingo: boo
   const out: Aviso[] = []
   const pendiente = !!sesionHoy && sesionHoy.estado !== 'hecha'
   if (pendiente && prefs.recordatorio && p.ahora === prefs.hora_recordatorio)
-    out.push({ tipo: 'fit_recordatorio', title: 'Entrenamiento de hoy', body: variante('recordatorio', p.hoy, { t: sesionHoy!.titulo }), url: '/dashboard/alumno/fitness' })
+    out.push({ tipo: 'fit_recordatorio', title: 'Entrenamiento de hoy', body: variante('recordatorio', p.hoy, { t: sesionHoy!.titulo }), url: '/dashboard/alumno' })
   if (pendiente && prefs.rescate && p.ahora === prefs.hora_rescate && sesionHoy!.estado === 'planificada')
-    out.push({ tipo: 'fit_rescate', title: '¿Entrenamos?', body: variante('rescate', p.hoy, { t: sesionHoy!.titulo }), url: '/dashboard/alumno/fitness' })
+    out.push({ tipo: 'fit_rescate', title: '¿Entrenamos?', body: variante('rescate', p.hoy, { t: sesionHoy!.titulo }), url: '/dashboard/alumno' })
   if (p.esDomingo && prefs.resumen && p.ahora === prefs.hora_resumen && p.semana && p.semana.dias > 0)
-    out.push({ tipo: 'fit_resumen', title: 'Tu semana 📊', url: '/dashboard/alumno/fitness',
+    out.push({ tipo: 'fit_resumen', title: 'Tu semana 📊', url: '/dashboard/alumno',
       body: `${p.semana.dias} ${p.semana.dias === 1 ? 'día entrenado' : 'días entrenados'} · ${formatoKg(p.semana.kg)} kg${p.semana.records ? ` · ${p.semana.records} ${p.semana.records === 1 ? 'récord' : 'récords'} 🏆` : ''}` })
   return out
 }
@@ -46,7 +46,7 @@ export function avisosDelMomento(p: { ahora: string; hoy: string; esDomingo: boo
 export function avisoProfe(d: { cliente: string; titulo: string; rpe: number; comentario?: string | null }): Aviso {
   const alerta = d.rpe >= 9
   return {
-    tipo: 'fit_profe_sesion', url: '/dashboard/profesor/fitness',
+    tipo: 'fit_profe_sesion', url: '/dashboard/profesor',
     title: alerta ? `⚠️ ${d.cliente} terminó con RPE ${d.rpe}` : `✅ ${d.cliente} terminó ${d.titulo}`,
     body: [alerta ? d.titulo : `RPE ${d.rpe}`, d.comentario ? `“${d.comentario.slice(0, 120)}”` : ''].filter(Boolean).join(' · '),
   }

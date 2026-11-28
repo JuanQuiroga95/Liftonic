@@ -1,5 +1,6 @@
 "use client";
 
+import { TrainingFeatures } from '@/components/fit/TrainingFeatures';
 import { useState, useEffect, useRef } from "react";
 import AnamnesisForm from "@/components/forms/AnamnesisForm";
 import LogoutButton from "@/components/ui/LogoutButton";
@@ -98,6 +99,7 @@ export default function AlumnoDashboard() {
   const [anamnesis, setAnamnesis] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [scheduledSession, setScheduledSession] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState("entreno");
   const [progress, setProgress] = useState<any>(null);
   const unread = useUnread(!loading && !!anamnesis);
@@ -136,9 +138,9 @@ export default function AlumnoDashboard() {
   const renderTabContent = () => {
     switch (activeTab) {
       case "entreno":
-        return <RoutineViewer />;
+        return <><Checkin/><TrainingFeatures section="today" sessionId={scheduledSession} onProfile={() => setActiveTab("perfil")}><RoutineViewer /></TrainingFeatures><TrainingFeatures section="questions"/></>;
       case "calendario":
-        return <CalendarioFit />;
+        return <CalendarioFit onEntrenar={id => {setScheduledSession(id); setActiveTab("entreno");}} />;
       case "progreso":
         return <ProgresoTabs />;
       case "nutricion":
@@ -393,7 +395,7 @@ function RoutineViewer() {
 
   if (!routine || routine.error) return (
     <div>
-      <Checkin />
+
       <p style={{color: 'var(--foreground-muted)', textAlign: 'center', marginTop: '2rem'}}>Tu profesor aún no te ha asignado una rutina.</p>
     </div>
   );
@@ -696,7 +698,7 @@ function RoutineViewer() {
         )}
       </AnimatePresence>
 
-      <div style={{ marginBottom: '1.25rem' }}><Checkin /></div>
+
 
       <div className="rt-head">
         <div style={{ minWidth: 0 }}>
@@ -1049,14 +1051,15 @@ function RoutineViewer() {
 
 // Progreso: resumen, historial de entrenos (con todas las series y pesos) y métricas/récords
 function ProgresoTabs() {
-  const [sub, setSub] = useState<'resumen' | 'historial' | 'metricas'>('resumen');
+  const [sub, setSub] = useState<'resumen' | 'historial' | 'metricas' | 'evaluaciones'>('resumen');
   return (
     <div>
       <div className="fx-segmento fx-subtabs" role="group" aria-label="Secciones de progreso">
-        {([['resumen', 'Resumen'], ['historial', 'Historial'], ['metricas', 'Métricas y récords']] as const).map(([k, l]) => (
+        {([['evaluaciones', 'Evaluaciones y tests'], ['resumen', 'Resumen'], ['historial', 'Historial'], ['metricas', 'Métricas y récords']] as const).map(([k, l]) => (
           <button key={k} type="button" aria-pressed={sub === k} onClick={() => setSub(k)}>{l}</button>
         ))}
       </div>
+      {sub === 'evaluaciones' && <TrainingFeatures section="evaluations"/>}
       {sub === 'resumen' && <ProgressViewer />}
       {sub === 'historial' && <HistorialEntrenos />}
       {sub === 'metricas' && <MetricsViewer />}

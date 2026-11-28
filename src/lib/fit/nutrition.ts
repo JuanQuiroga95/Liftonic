@@ -13,7 +13,7 @@ export const ICONO_MOMENTO: Record<Momento, string> = {
 
 export type ItemNutri = { alimento_id: string | null; nombre: string; gramos: number; kcal: number; prot: number; carb: number; grasa: number }
 export type Objetivos = { kcal_obj: number | null; prot_g: number | null; carb_g: number | null; grasa_g: number | null }
-export type ComidaPlan = { momento: Momento; titulo: string; descripcion: string; porciones: string; alternativas: string[] }
+export type ComidaPlan = { momento: Momento; titulo: string; descripcion: string; porciones: string; alternativas: string[]; ingredientes?: {nombre:string; cantidad:number; unidad:string}[] }
 export type Alimento = { id: string; nombre: string; kcal: number; prot: number; carb: number; grasa: number; porciones: { descripcion: string; gramos: number }[]; propio?: boolean }
 
 const r1 = (n: number) => Math.round(n * 10) / 10
@@ -237,6 +237,7 @@ export function parseComidas(xs: unknown): ComidaPlan[] | null {
       momento: c.momento, titulo,
       descripcion: String(c.descripcion || '').slice(0, 2000),
       porciones: String(c.porciones || '').slice(0, 1000),
+      ingredientes: (Array.isArray(c.ingredientes) ? c.ingredientes : []).slice(0,50).map((x:any) => ({nombre:String(x.nombre || '').trim().slice(0,150), cantidad:Number(x.cantidad), unidad:String(x.unidad || '').trim().slice(0,30)})).filter((x:any) => x.nombre && x.unidad && Number.isFinite(x.cantidad) && x.cantidad>0 && x.cantidad<=100000),
       alternativas: (Array.isArray(c.alternativas) ? c.alternativas : []).map((a: any) => String(a).trim().slice(0, 300)).filter(Boolean).slice(0, 6),
     })
   }

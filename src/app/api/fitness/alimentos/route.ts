@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
       const local = await sql(`SELECT ${COLUMNAS} FROM fit_alimentos WHERE codigo_barras=$1`, [barras])
       if (local.length) return NextResponse.json({ alimento: local[0] })
       const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barras}.json?fields=product_name,product_name_es,brands,nutriments,serving_quantity,serving_size`,
-        { headers: { 'User-Agent': 'WPFit/1.0 (https://wellnessv1.vercel.app)' }, cache: 'no-store', signal: AbortSignal.timeout(8000) }).catch(() => null)
+        { headers: { 'User-Agent': 'Liftonic/1.0 (https://liftonic-blush.vercel.app)' }, cache: 'no-store', signal: AbortSignal.timeout(8000) }).catch(() => null)
       if (!r) throw new ErrorFit('No se pudo consultar la base de productos. Cargalo a mano.', 502)
       const a = r.ok ? alimentoDesdeOff(barras, await r.json().catch(() => null)) : null
       if (!a) return NextResponse.json({ alimento: null })

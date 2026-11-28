@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
           await sendPushToUser(sql, info.profe_id, {
             title: sem === 'rojo' ? `🔴 ${info.nombre} llega con readiness ${puntaje}` : `⚠️ ${info.nombre}: ${alertas[0].label}`,
             body: [sem === 'rojo' ? 'Conviene bajar la intensidad de hoy.' : '', alertas.length ? `${alertas[0].label} · ${alertas[0].motivo}` : ''].filter(Boolean).join(' '),
-            url: '/dashboard/profesor/fitness', tag: `fit-bienestar-${c.id}`,
+            url: '/dashboard/profesor', tag: `fit-bienestar-${c.id}`,
           })
         }
       }

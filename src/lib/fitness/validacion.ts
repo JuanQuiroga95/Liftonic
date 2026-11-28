@@ -13,9 +13,9 @@ export const planMesesSchema = z.number().refine(v => [0, 1, 2, 3, 6].includes(v
 export const fotoSchema = z.string().max(3_400_000).refine(v => !v || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v), 'Foto inválida')
 export const clienteSchema = z.object({
   nombre: z.string().trim().min(1).max(100), usuario: z.string().regex(/^[a-zA-Z0-9_.@-]{3,50}$/),
-  password: z.string().min(8).max(72).optional(), fecha_nac: fechaSchema,
+  password: z.preprocess(v => v === '' ? undefined : v, z.string().min(8).max(72).optional()), fecha_nac: z.union([fechaSchema, z.literal(''), z.null()]).optional().transform(v => v || null),
   sexo: z.string().max(30).default(''), objetivo: z.string().max(2000).default(''),
-  telefono: z.string().max(40).default(''), foto_url: fotoSchema.default(''),
+  telefono: z.string().max(40).default(''), foto_url: z.union([fotoSchema, z.string().url().refine(v => v.startsWith('https:'), 'URL de foto inválida'), z.null()]).optional().transform(v => v || ''),
   deporte: z.string().trim().max(100).default(''), club: z.string().trim().max(150).default(''), club_foto_url: fotoSchema.default(''),
   plan_inicio: z.union([fechaSchema, z.literal(''), z.null()]).transform(v => v || null).optional(),
   plan_meses: planMesesSchema.optional(),

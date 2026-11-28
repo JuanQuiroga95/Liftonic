@@ -4,6 +4,12 @@ import { query } from '@/lib/db';
 // Todo es idempotente: se crea solo la primera vez que alguien usa una de estas APIs, y también
 // se puede forzar abriendo /api/admin/migrate-fitness.
 export const FIT_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS nutrition_templates (
+    id SERIAL PRIMARY KEY,
+    professor_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    data JSONB NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS workout_logs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,

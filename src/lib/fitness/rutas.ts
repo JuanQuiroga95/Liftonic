@@ -6,7 +6,7 @@ export function esFitness(s: Identidad | null | undefined): boolean {
 
 export function inicioDe(s: Identidad): string {
   if (s.rol === 'master_admin') return '/master'
-  if (esFitness(s)) return s.rol === 'profe_fit' ? '/dashboard/profesor/fitness' : s.rol === 'gym_admin' ? '/fit/gym' : '/dashboard/alumno/fitness'
+  if (esFitness(s)) return s.rol === 'profe_fit' ? '/dashboard/profesor' : s.rol === 'gym_admin' ? '/fit/gym' : '/dashboard/alumno'
   if (s.producto === 'fitness') return '/login'
   if (s.rol === 'admin' || s.rol === 'coach') return '/coach'
   if (s.rol === 'fisio') return '/fisio'
