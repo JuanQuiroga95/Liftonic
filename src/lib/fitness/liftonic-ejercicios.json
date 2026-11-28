@@ -1,0 +1,3665 @@
+{
+ "exported_at": "2026-09-30T19:09:52.738Z",
+ "exercises": [
+  {
+   "name": "Abdominales Bicicleta + Abdominales Plancha (Plancha toco disco en carpa)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [
+     "Cuerpo completo"
+    ],
+    "patron": "estabilización",
+    "equipamiento": "Disco"
+   }
+  },
+  {
+   "name": "Abdominales Bisagra",
+   "description": null,
+   "variation": "Intercalada con Pausa",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Bisagra (Intercalada con Pausa)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931531407-bu25px.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Bolita (Con disco)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933617665-yrd34.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Disco"
+   }
+  },
+  {
+   "name": "Abdominales Camino a plancha",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "estabilización",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Completos",
+   "description": null,
+   "variation": "Negativa",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Completos (Negativa)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931270956-4disdt.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Diagonales",
+   "description": null,
+   "variation": "Cortas",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "rotación",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Diagonales (Cortas)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "rotación",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Elevación de Piernas",
+   "description": null,
+   "variation": "Negativas",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Elevación de Piernas (Negativas)",
+   "description": "En lo posible ejecutarlo agarrandose de alguna viga/columna ",
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932625683-pz7sh.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Fondera + Sentdilla con Salto ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933384748-eyqdk.mp4",
+     "type": "LINK"
+    },
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933433567-d8kqei.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [
+     "Cuádriceps",
+     "Glúteos"
+    ],
+    "patron": "otro",
+    "equipamiento": "Fondera"
+   }
+  },
+  {
+   "name": "Abdominales Press Pallof",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "estabilización",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Abdominales Rodillas al Pecho",
+   "description": null,
+   "variation": "Tres pasos",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Rodillas al Pecho (Tres pasos)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933003662-znspoj.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Rodillas al Pecho Fondera",
+   "description": null,
+   "variation": "Negativas",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Fondera"
+   }
+  },
+  {
+   "name": "Abdominales Rodillas al Pecho Fondera (Negativas)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933075497-01qsr4.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Fondera"
+   }
+  },
+  {
+   "name": "Abdominales Tijera",
+   "description": null,
+   "variation": "Con Pausa",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Tijera (Con Pausa)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales Vela con agarre ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abdominales al Pecho en Fondera (Negativas)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Fondera"
+   }
+  },
+  {
+   "name": "Abdominales en TRX",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "estabilización",
+    "equipamiento": "TRX"
+   }
+  },
+  {
+   "name": "Abduccion de Muñeca con Banda ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932935945-kq2nk9.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Antebrazos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Banda"
+   }
+  },
+  {
+   "name": "Abduccion de Pie (Pausa 3 segundos) ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Banda"
+   }
+  },
+  {
+   "name": "Abducción (Pausa Intermedia ) + Patada Lateral Acostado",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Abducción (Una completa, una cortita)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786052048620-Maquina_de_abductores_uno_completo_uno_corto.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Abducción + Patada Lateral Acostado",
+   "description": null,
+   "variation": "Pausa Intermedia ",
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Abducción + Patada Lateral Acostado (Pausa Intermedia )",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Abducción de Pie (Pausa 3seg)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Banda"
+   }
+  },
+  {
+   "name": "Abductores vuelvo Lento",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Abs Rodillas al Pecho",
+   "description": null,
+   "variation": "3 pasos",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abs Rodillas al Pecho (3 pasos)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Abs Rodillas al Pecho, 3 Pasos",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Aducción vuelvo lento",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Aductores",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Bicep Isométrico + Reps",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Bicep Sentado en Polea ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931752372-dxrdy.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Bicep en Polea Dropset",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Bicep en Polea Dropset + Isometrico disco",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea, disco"
+   }
+  },
+  {
+   "name": "Bicep en Polea Dropset Soga",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Bicep en banco Inclinado Unilatera",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Bicep martillo con Mancuerna (cortas y completas) ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Biceps Bayesian",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Biceps Isométrico con Disco + Abdominales Araña",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Abdominales"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Disco"
+   }
+  },
+  {
+   "name": "Biceps Scot Cortitas y completas ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [],
+    "patron": "tirón",
+    "equipamiento": "Banco Scott"
+   }
+  },
+  {
+   "name": "Biceps Unilateral en banco Inclinado + Patada de Burro unilateral",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Biceps banco Scot ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [],
+    "patron": "tirón",
+    "equipamiento": "Banco Scott"
+   }
+  },
+  {
+   "name": "Biceps banco Scott",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [],
+    "patron": "tirón",
+    "equipamiento": "Banco Scott"
+   }
+  },
+  {
+   "name": "Biceps en Banco Inclinado bajo lento",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Bomba de Gemelo",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786052077494-IMG_4277.MOV",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Gemelos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Buenos días en Hammer Sumo Ascendente",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos",
+     "Espalda"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Hammer"
+   }
+  },
+  {
+   "name": "Bíceps",
+   "description": null,
+   "variation": "Con rotación completa ",
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Bíceps + Bíceps Polea  (Con rotación completa + Soga)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna, polea"
+   }
+  },
+  {
+   "name": "Bíceps Martillo (isometrico, luego reps)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786053665326-IMG_4259.MOV",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Bíceps Polea",
+   "description": null,
+   "variation": "Con soga",
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Bíceps en Polea (Unilateral con sostén )",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933177668-lcyk.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Búlgara  (Con y sin mancuerna)",
+   "description": "Hacer repeticiones asignadas y similar al dropset, dejar las mancuernas y hacer al FALLO",
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932545586-jvcnl4.mov",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Búlgaras ",
+   "description": null,
+   "variation": "Ascendente ",
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Búlgaras  (Ascendente )",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Camilla Femorales  (Unilateral)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785934174595-0skjuk.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Camilla Femorales ( Bajo lento )",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Camilla Femorales Bajo Lento + Buenos días con Disco",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Máquina, disco"
+   }
+  },
+  {
+   "name": "Camilla Femorales Lentas y Dínamicas ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Camina Lunar (con y sin peso)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786051953060-Caminata_lunar__1_.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos",
+     "Aductores"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Caminata Lunar + Sentadilla Globet Cerrada (Caminata con y sin peso)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos",
+     "Aductores"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Caminata de Enano",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "locomoción",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Cruce unilateral en Polea Baja",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Curl Nórdico",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [],
+    "patron": "bisagra",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Desplante ( Con barra libre)",
+   "description": "No hacer en Smith, usar barra olimpica o armada",
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932386762-3k8c3.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Desplante en Smith",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Smith"
+   }
+  },
+  {
+   "name": "Dominadas (2 normales. 1 negativa)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786053319606-IMG_4288.MOV",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Barra de dominadas"
+   }
+  },
+  {
+   "name": "Dorsalera Abierta (Pausa y dinámica)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Elevacion de Cadera arrodillada",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Estocada Fija Smith",
+   "description": null,
+   "variation": "Con step",
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Smith"
+   }
+  },
+  {
+   "name": "Estocada Fija Smith ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Smith"
+   }
+  },
+  {
+   "name": "Estocada Fija Smith (Con step)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932282457-wnwbgi.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Smith"
+   }
+  },
+  {
+   "name": "Estocada en Hammer ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933793543-mq1qqu.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Hammer"
+   }
+  },
+  {
+   "name": "Extensión De Tríceps + Disco tras Nuca ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785934237022-nkkuzv.mp4",
+     "type": "LINK"
+    },
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931992564-6xyxxq.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [],
+    "patron": "empuje",
+    "equipamiento": "Polea, disco"
+   }
+  },
+  {
+   "name": "Extensión de Tríceps + Bíceps Polea baja (Ambos con Soga)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932740998-o7mtke.mp4",
+     "type": "LINK"
+    },
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932841327-s9ew3.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Extensión de Tríceps Unilateral ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Extensión de Tríceps con soga + Polea tras Nuca con soga",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [],
+    "patron": "empuje",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Face Pull (Dinámicas) +  Abro Cierro con Banda en Muñeca ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda",
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea, banda"
+   }
+  },
+  {
+   "name": "Face Pull +  Abro Cierro con Banda en Muñeca",
+   "description": null,
+   "variation": "Dinámicas",
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda",
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea, banda"
+   }
+  },
+  {
+   "name": "Face pull ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Facepull",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933661140-wy8ky5.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Farmer Walk",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Antebrazos",
+    "secundarios": [
+     "Cuerpo completo",
+     "Abdominales"
+    ],
+    "patron": "locomoción",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Femorales en Polea Unilateral",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "otro",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Flexiones de Brazos + Escaladores",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Tríceps",
+     "Abdominales"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Fondos con banda ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [
+     "Pecho"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Banda"
+   }
+  },
+  {
+   "name": "Fondos con banda Ascendente en dificultad",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [
+     "Pecho"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Banda"
+   }
+  },
+  {
+   "name": "Gemelo en escalon (con pausa abajo)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Gemelos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Escalón"
+   }
+  },
+  {
+   "name": "Gemelos en Prensa ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Gemelos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Prensa"
+   }
+  },
+  {
+   "name": "Hack (Dinámica )",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786051782389-Hack.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Hack"
+   }
+  },
+  {
+   "name": "Hack (Lentas y Dinámicas)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Hack"
+   }
+  },
+  {
+   "name": "Hack (Pausa)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Hack"
+   }
+  },
+  {
+   "name": "Hack Completo",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Hack"
+   }
+  },
+  {
+   "name": "Hack Pausa Abajo (Ascendente)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Hack"
+   }
+  },
+  {
+   "name": "Hip Thrust",
+   "description": null,
+   "variation": "Dropset",
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Hip Thrust  (1 - 1/2)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931048904-0cimvo.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Hip Thrust (Completa, corta e isometrica)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786052764223-Hip_Thrust_completa_corta_y_pausa.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Hip Thrust (Dropset)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Hip Thrust + Isométricos + Cortas  (Cortas con Fitball)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra, fitball"
+   }
+  },
+  {
+   "name": "Hip Thrust Cortas ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Hip Thrust Pausa arriba",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Hip thrust  + Puente Corto  ",
+   "description": null,
+   "variation": "Completas e Isométricas",
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Hombro Lateral",
+   "description": null,
+   "variation": "MUNDO",
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Hombro Lateral + Posterior ( MUNDO +  Banda)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda"
+    ],
+    "patron": "otro",
+    "equipamiento": "Mancuerna, banda"
+   }
+  },
+  {
+   "name": "Hombro Posterior",
+   "description": null,
+   "variation": "Con Banda",
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Banda"
+   }
+  },
+  {
+   "name": "JM Press",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [
+     "Pecho"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "JM Press + Tríceps Katana ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [
+     "Pecho"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Barra, mancuerna"
+   }
+  },
+  {
+   "name": "Jalon Unilateral Prono ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Jalon Unilateral Supino",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932091627-pejpaj.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Jalon al Pecho Dropset",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Jalón Unilateral ",
+   "description": null,
+   "variation": "Prono",
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Jalón Unilateral  (Prono)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931337188-bq2p9m.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Jalón Unilateral + Remo Unilateral",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Jalón al mentón con polea",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786052289941-Polea_al_menton_.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Mancuerna Hombro a Hombro + Escaladores",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "rotación",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Martillo con Mancuerna Sentado",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Martillo con Mancuerna banco Inclinado",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Bíceps",
+    "secundarios": [
+     "Antebrazos"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Monster Walk",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "locomoción",
+    "equipamiento": "Banda"
+   }
+  },
+  {
+   "name": "Nórdico Sentado",
+   "description": null,
+   "variation": "Con mancuerna",
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [],
+    "patron": "bisagra",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Nórdico Sentado (Con mancuerna)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [],
+    "patron": "bisagra",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Patada Con Mancuerna",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "otro",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Patada Lateral en Polea",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931622767-46p3nl.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Patada de Glúteo Corredo ",
+   "description": null,
+   "variation": "Sin Step",
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Patada de Glúteo Corredo  (Sin Step)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931162973-0x2twh.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Patada de Glúteo en Polea",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "otro",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Patada de Glúteo en Polea + Patada con Banda en el Tobillo",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Polea, banda"
+   }
+  },
+  {
+   "name": "Patada de glúteo (semicorredor)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786053061647-Patada_de_gluteo_en_polea___1_.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "otro",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Peckdeck (Tempo 033)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Peckdeck (Tempo 330)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Peso Muerto",
+   "description": null,
+   "variation": "Unilateral",
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Peso Muerto  (Rumano con barra)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785930958868-zgsavn.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos",
+     "Espalda"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Peso Muerto (Unilateral)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931097633-vubisl.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Peso Muerto Con Barra",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos",
+     "Espalda"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Peso Muerto con Mancuerna ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Peso Muerto con Mancuerna Ascendente",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Peso Muerto con Mancuerna con Pausa",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Peso muerto en Polea",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Plancha Alta muevo Mancuerna",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "estabilización",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Plancha Baja  (Toco disco )",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932140331-n3bn2.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "estabilización",
+    "equipamiento": "Disco"
+   }
+  },
+  {
+   "name": "Plancha Baja. ",
+   "description": null,
+   "variation": "Toco disco ",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "estabilización",
+    "equipamiento": "Disco"
+   }
+  },
+  {
+   "name": "Plancha Escaladores",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "locomoción",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Plancha a Carpa",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "estabilización",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Plancha alta (Toco hombro)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932520232-uqwkmh.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "estabilización",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Plancha arrastro Pies",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "estabilización",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Plancha con Rotación y Rodillas",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786053721133-Abdominales_poto_bailarin_.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "rotación",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Prensa (Dropset)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Prensa"
+   }
+  },
+  {
+   "name": "Prensa + Caminata Lunar ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933863802-24p1sg.mp4",
+     "type": "LINK"
+    },
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933903363-ssmcn6.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Prensa, mancuerna"
+   }
+  },
+  {
+   "name": "Prensa + Sentadilla con Salto",
+   "description": null,
+   "variation": "Dropset",
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Prensa"
+   }
+  },
+  {
+   "name": "Prensa + Sentadilla con Salto (Dropset)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Prensa"
+   }
+  },
+  {
+   "name": "Prensa Sumo (Dropset la última Serie)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785930833976-sph3x.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos",
+     "Aductores"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Prensa"
+   }
+  },
+  {
+   "name": "Prensa Unilateral ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786051850145-Prensa_unilateral.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Prensa"
+   }
+  },
+  {
+   "name": "Prensa Unilateral (Dropset)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Prensa"
+   }
+  },
+  {
+   "name": "Prensa Unilateral + Estocada Fija ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Prensa, Smith"
+   }
+  },
+  {
+   "name": "Press Cerrado (Con Mancuerna)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [
+     "Pecho"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Press Cerrado Triceps",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932956815-y7fvq.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [
+     "Pecho"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Press Frances con Mancuernas",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Press Francés  (Con mancuerna)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931427415-e5a90h.mov",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Press Inclinado  (En máquina / Lentas y dinámicas )",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931146655-1rohck.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Deltoides",
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Press Inclinado con Mancuerna ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Deltoides",
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Press Inclinado con Mancuerna (Ascendente)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Deltoides",
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Press Inclinado en Maquina (Cortitas y completas)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Deltoides",
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Press Militar + Press Militar",
+   "description": null,
+   "variation": "Maquina + Fitball",
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Máquina, fitball"
+   }
+  },
+  {
+   "name": "Press Militar + Press Militar (Maquina + Fitball)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931556965-j6mixu.mp4",
+     "type": "LINK"
+    },
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786052459579-Press_militar_con_fitball.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Máquina, fitball"
+   }
+  },
+  {
+   "name": "Press Militar + Vuelos Laterales ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Press Militar Unilateral ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931724559-7jntd.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Press Militar en Maquina",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Press Pallof",
+   "description": null,
+   "variation": "Sin Rotación",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "estabilización",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Press Plano ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Tríceps",
+     "Deltoides"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Press Plano (Ascendente)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Tríceps",
+     "Deltoides"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Press Plano + Plancha Alta (Barra o Mancuerna )",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785930860897-q4crja.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Tríceps",
+     "Abdominales"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Press con Fitball + Vuelta al Mundo",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Deltoides"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna, fitball"
+   }
+  },
+  {
+   "name": "Press inclinado con mancuernas bajo lento subo explosivo",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Pecho",
+    "secundarios": [
+     "Deltoides",
+     "Tríceps"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Puente + Elevación de Piernas",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Abdominales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Puente Arrastro Pies",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Puente de Glúteos",
+   "description": null,
+   "variation": "Completa, Corta, Abducción",
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Isquiotibiales"
+    ],
+    "patron": "bisagra",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Pullover",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Pecho"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Pullover + Remo con mancuernas",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Pullover con Soga ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Tríceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Pulso sentadilla sumo con rusa",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932915575-l3wup.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Cuádriceps",
+     "Aductores"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Pesa rusa"
+   }
+  },
+  {
+   "name": "Pulso sentadilla sumo con rusa (completas y cortitas)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786053253859-Pulsos__1_.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Cuádriceps",
+     "Aductores"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Pesa rusa"
+   }
+  },
+  {
+   "name": "Remo Bajo agarre Neutro ancho (Ascendente)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Remo Gironda vuelvo Lento ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Remo Hammer Vuelvo lento ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931690151-di4c2.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Hammer"
+   }
+  },
+  {
+   "name": "Remo T (Dropset y disco pausa 2'') + Buenos Días con Disco",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps",
+     "Isquiotibiales"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Barra T, disco"
+   }
+  },
+  {
+   "name": "Remo T (lentas y dinámicas)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786053405226-Remo_T_dos_lentas_dos_dinamicas_.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Barra T"
+   }
+  },
+  {
+   "name": "Remo T + Buenos Días con Disco",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps",
+     "Isquiotibiales"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Barra T, disco"
+   }
+  },
+  {
+   "name": "Remo T Dropset",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Barra T"
+   }
+  },
+  {
+   "name": "Remo T Pausa ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Barra T"
+   }
+  },
+  {
+   "name": "Remo Unilateral",
+   "description": null,
+   "variation": "En polea",
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Remo Unilateral (En polea)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931378579-5gr5qu.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Remo Unilateral en Hammer (COMPLETO)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Hammer"
+   }
+  },
+  {
+   "name": "Remo con Mancuerna en banco Inclinado ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Espalda",
+    "secundarios": [
+     "Bíceps"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Rodilla al Pecho en Fondera",
+   "description": null,
+   "variation": "Negativas",
+   "media": [],
+   "mapeo": {
+    "grupo": "Abdominales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Fondera"
+   }
+  },
+  {
+   "name": "Salto Sentadilla a Step",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931829572-pw6wp.mov",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Step"
+   }
+  },
+  {
+   "name": "Sentadilla + Estocada",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933241290-xgbg2.mp4",
+     "type": "LINK"
+    },
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933335181-hz5tgn.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Sentadilla + Estocada  (Estocada sobre disco)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933471474-3051pb.mp4",
+     "type": "LINK"
+    },
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933965321-epacyr.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Mancuerna, disco"
+   }
+  },
+  {
+   "name": "Sentadilla Abierta/Cerrada",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos",
+     "Aductores"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Sentadilla Isométrica ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931768149-u9bega.mov",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Sentadilla Laterales ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Aductores",
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Peso corporal"
+   }
+  },
+  {
+   "name": "Sentadilla Libre",
+   "description": null,
+   "variation": "Enfoque en Glúteo",
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Cuádriceps"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Sentadilla Libre ",
+   "description": null,
+   "variation": "Enfoque en Cuádriceps ",
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Sentadilla Libre  (Enfoque en Cuádriceps )",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785931885021-xady5m.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Sentadilla Libre (Enfoque en Glúteo)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932036973-yqkw8.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Cuádriceps"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Barra"
+   }
+  },
+  {
+   "name": "Sentadilla Smith",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Smith"
+   }
+  },
+  {
+   "name": "Sentadilla Smith  (Profunda - Ascendente )",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785930886244-rreubg.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Smith"
+   }
+  },
+  {
+   "name": "Sentadilla Smith Dropset",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Smith"
+   }
+  },
+  {
+   "name": "Sentadilla Sumo",
+   "description": null,
+   "variation": "Completa, corta e isométrica ",
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Cuádriceps",
+     "Aductores"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Pesa rusa"
+   }
+  },
+  {
+   "name": "Sentadilla Sumo (Completa, corta e isométrica )",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Cuádriceps",
+     "Aductores"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Pesa rusa"
+   }
+  },
+  {
+   "name": "Sentadilla Sumo en Hammer + Buenos días en Hammer",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Cuádriceps",
+     "Isquiotibiales",
+     "Aductores"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Hammer"
+   }
+  },
+  {
+   "name": "Sentadilla con Mancuernas + Caminata de Enano",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Sentadilla sumo en Hammer",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Cuádriceps",
+     "Aductores"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Hammer"
+   }
+  },
+  {
+   "name": "Sentadilla sumo en Hammer ( Completas y cortas )",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Glúteos",
+    "secundarios": [
+     "Cuádriceps",
+     "Aductores"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Hammer"
+   }
+  },
+  {
+   "name": "Sillón Cuádriceps  (Tempo 033)",
+   "description": "Pausa de 3 segundos arriba y bajo en 3 segundos",
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932333752-7xbem.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Sillón Cuádriceps  (Tempo 033) + Sentadilla Isométrica",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Sillón Cuádriceps (Dropset)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Sillón Cuádriceps Ascendente bajo lento",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Sillón Cuádriceps Unilateral bajo lento",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Sillón de Femorales ",
+   "description": null,
+   "variation": "Pausa y Dinámico",
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Sillón de Femorales  (Pausa y Dinámico)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Sillón de Femorales Bajo rápido Subo lento (Ascendente)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Isquiotibiales",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Subida al Cajón",
+   "description": null,
+   "variation": "En diagonal",
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Cajón"
+   }
+  },
+  {
+   "name": "Subida al Cajón (En diagonal)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Cajón"
+   }
+  },
+  {
+   "name": "Subida al Cajón (hammer)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786052836036-Subida_al_cajon_en_hammer__2_.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Hammer"
+   }
+  },
+  {
+   "name": "Subida al Cajón + Buenos días en Hammer",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos",
+     "Isquiotibiales"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Hammer"
+   }
+  },
+  {
+   "name": "Subida al Cajón + Sentadilla Dinámica",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Cajón"
+   }
+  },
+  {
+   "name": "Subida al Cajón + Sentadilla con Salto",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Cuádriceps",
+    "secundarios": [
+     "Glúteos"
+    ],
+    "patron": "zancada",
+    "equipamiento": "Cajón"
+   }
+  },
+  {
+   "name": "Thruster + Camina a plancha ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932452997-gl1uyd.mp4",
+     "type": "LINK"
+    },
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785932496335-3z0in.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Cuerpo completo",
+    "secundarios": [
+     "Cuádriceps",
+     "Deltoides",
+     "Abdominales"
+    ],
+    "patron": "sentadilla",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Tríceps Katana",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [],
+    "patron": "empuje",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Tríceps Katana ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [],
+    "patron": "empuje",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Tríceps Katana + Fondos cajón",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [
+     "Pecho"
+    ],
+    "patron": "empuje",
+    "equipamiento": "Polea, cajón"
+   }
+  },
+  {
+   "name": "Tríceps Katana en Polea (Dropset)",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [],
+    "patron": "empuje",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Tríceps unilateral de costado",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Tríceps",
+    "secundarios": [],
+    "patron": "empuje",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Vuelo Frontal en Pared ",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933824144-7pu52u.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Vuelo Laterales en Polea ",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Vuelo Posterior en Polea 003",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Polea"
+   }
+  },
+  {
+   "name": "Vuelo posterior (En maquina)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786052671426-Posterior_en_maquina_.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Vuelos Frontales + Vuelos Laterales con Banda",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Mancuerna, banda"
+   }
+  },
+  {
+   "name": "Vuelos Frontales en Pared + Vuelos Laterales",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Mancuerna, banda"
+   }
+  },
+  {
+   "name": "Vuelos Laterales (dropset)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/liftonic_exercises/1786052512226-Vuelos_laterales_parado.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Vuelos Posteriores (Banco Inclinado)",
+   "description": null,
+   "variation": null,
+   "media": [
+    {
+     "url": "https://pub-39d9c25a137d4bb9bc0eb720b6015c51.r2.dev/migrated/1785933205118-82816b.mp4",
+     "type": "LINK"
+    }
+   ],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Vuelos Posteriores en Peckdeck",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [
+     "Espalda"
+    ],
+    "patron": "tirón",
+    "equipamiento": "Máquina"
+   }
+  },
+  {
+   "name": "Vuelos laterales con Mancuerna",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Mancuerna"
+   }
+  },
+  {
+   "name": "Vuelta al mundo + Abduccion Hombro",
+   "description": null,
+   "variation": null,
+   "media": [],
+   "mapeo": {
+    "grupo": "Deltoides",
+    "secundarios": [],
+    "patron": "otro",
+    "equipamiento": "Mancuerna"
+   }
+  }
+ ],
+ "mapeo": "Grupos musculares asignados por Claude al importar (2026-09-30), a pedido de Juan, sin revisión manual previa."
+}

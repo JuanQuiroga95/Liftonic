@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/.artifacts/
+/artifacts-fitness-*.txt
 
 # next.js
 /.next/
