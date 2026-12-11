@@ -104,8 +104,18 @@ const MODELOS = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-fl
 
 export class IaError extends Error {}
 
+export type OpcionesGemini = {
+  /** Mensaje para el usuario si ningún modelo responde. Cada pantalla pone el suyo. */
+  error?: string;
+  /** Pide la respuesta en JSON (escaneo de comidas). El asistente responde texto libre. */
+  json?: boolean;
+  maxOutputTokens?: number;
+  origen?: string;
+};
+
 /** Llama a Gemini con el texto (y la imagen, si hay). Devuelve el texto de la respuesta y los tokens usados. */
-export async function llamarGemini(prompt: string, imagenDataUrl?: string): Promise<{ texto: string; tokensIn: number; tokensOut: number }> {
+export async function llamarGemini(prompt: string, imagenDataUrl?: string, opciones: OpcionesGemini = {}): Promise<{ texto: string; tokensIn: number; tokensOut: number }> {
+  const { error = 'No se pudo analizar la comida. Probá de nuevo o cargala a mano.', json = true, maxOutputTokens = 2500, origen = 'fit/scan' } = opciones;
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   if (!apiKey) throw new IaError('La IA no está configurada.');
   const parts: any[] = [{ text: prompt }];
@@ -114,27 +124,33 @@ export async function llamarGemini(prompt: string, imagenDataUrl?: string): Prom
     if (!m) throw new IaError('La foto no tiene un formato válido.');
     parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
   }
-  let ultimo = '';
+  const fallos: string[] = [];
   for (const modelo of MODELOS) {
-    // Sin razonamiento: no mejora esta tarea y multiplica el costo
-    const thinkingConfig = /gemini-2\./.test(modelo) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' };
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 2500, responseMimeType: 'application/json', thinkingConfig },
-      }),
-    });
-    if (res.ok) {
-      const json = await res.json();
-      const texto = (json?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
-      return { texto, tokensIn: Number(json?.usageMetadata?.promptTokenCount) || 0, tokensOut: Number(json?.usageMetadata?.candidatesTokenCount) || 0 };
+    // Sin razonamiento: no mejora esta tarea y multiplica el costo. Si el modelo no acepta
+    // esa configuración (400), se reintenta el mismo modelo sin ella antes de pasar al siguiente.
+    const thinking = /gemini-2\./.test(modelo) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' };
+    for (const thinkingConfig of [thinking, undefined]) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: { temperature: 0.2, maxOutputTokens, ...(json ? { responseMimeType: 'application/json' } : {}), ...(thinkingConfig ? { thinkingConfig } : {}) },
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const texto = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
+        if (texto.trim()) return { texto, tokensIn: Number(data?.usageMetadata?.promptTokenCount) || 0, tokensOut: Number(data?.usageMetadata?.candidatesTokenCount) || 0 };
+        fallos.push(`${modelo}: respuesta vacía (${data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'sin motivo'})`);
+        break;
+      }
+      fallos.push(`${modelo}${thinkingConfig ? '' : ' sin thinking'}: ${res.status} ${(await res.text()).replace(/\s+/g, ' ').slice(0, 200)}`);
+      if (res.status === 429) { console.error(`[${origen}] Gemini`, fallos.join(' | ')); throw new IaError('La IA está saturada en este momento. Probá de nuevo en un rato.'); }
+      if (res.status === 401 || res.status === 403) { console.error(`[${origen}] Gemini`, fallos.join(' | ')); throw new IaError('La clave de la IA no es válida o no tiene permiso. Revisá GOOGLE_GENERATIVE_AI_API_KEY.'); }
+      if (res.status !== 400 || !thinkingConfig) break;
     }
-    ultimo = `${res.status} ${(await res.text()).slice(0, 200)}`;
-    if (res.status === 429) throw new IaError('La IA está saturada en este momento. Probá de nuevo en un rato.');
-    if (res.status === 401 || res.status === 403) break;
   }
-  console.error('[fit/scan] Gemini', ultimo);
-  throw new IaError('No se pudo analizar la comida. Probá de nuevo o cargala a mano.');
+  console.error(`[${origen}] Gemini`, fallos.join(' | '));
+  throw new IaError(error);
 }
