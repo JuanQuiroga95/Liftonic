@@ -25,6 +25,91 @@ export function ultimaVez(logs: WorkoutLog[]): Record<string, { fecha: string; s
   return out;
 }
 
+/** Fila "legacy" de /api/fit/history: días guardados antes del historial detallado (solo peso máximo). */
+export type LegacyDay = { day_id: string; day_name: string; week_number: number; routine_id: string; routine_title: string; approx_date: string; exercises: { exercise_id: string; name: string; weight: number | null }[] };
+
+/** Lo que movió en un ejercicio una semana anterior: series hechas o, si es un día viejo, el peso máximo. */
+export type CargaPrevia = { semana: number | null; fecha: string; sets: SetLog[]; maxKg: number | null; otraRutina: boolean };
+
+type Candidato = CargaPrevia & { routineId?: string; dayName: string; exerciseId?: string; name: string };
+
+/**
+ * Arma una función que, para un ejercicio de la semana N de una rutina, devuelve lo último que movió
+ * antes de esa semana: la semana anterior más cercana en que lo hizo (prefiere el mismo día) y, si en
+ * esta rutina no lo hizo nunca antes (p. ej. semana 1), lo último que hizo en otra rutina.
+ */
+export function cargasPrevias(logs: WorkoutLog[], legacy: LegacyDay[] = []) {
+  const candidatos: Candidato[] = [];
+  for (const log of logs as (WorkoutLog & { routine_id?: string })[]) {
+    for (const ex of log.exercises || []) {
+      const sets = (ex.sets || []).filter(s => s.done && s.weight != null && s.weight > 0);
+      if (!sets.length) continue;
+      candidatos.push({
+        semana: log.week_number ?? null, fecha: log.performed_on, sets, maxKg: Math.max(...sets.map(s => s.weight!)), otraRutina: false,
+        routineId: log.routine_id, dayName: log.day_name, exerciseId: ex.exercise_id, name: ex.name,
+      });
+    }
+  }
+  for (const d of legacy) {
+    for (const ex of d.exercises || []) {
+      const kg = Number(ex.weight);
+      if (!(kg > 0)) continue;
+      candidatos.push({
+        semana: d.week_number ?? null, fecha: d.approx_date, sets: [], maxKg: kg, otraRutina: false,
+        routineId: d.routine_id, dayName: d.day_name, exerciseId: ex.exercise_id, name: ex.name,
+      });
+    }
+  }
+  const mismo = (c: Candidato, exerciseId?: string, name?: string) =>
+    (exerciseId && c.exerciseId ? String(c.exerciseId) === String(exerciseId) : false) || (!!name && c.name === name);
+  const limpiar = ({ semana, fecha, sets, maxKg, otraRutina }: Candidato): CargaPrevia => ({ semana, fecha, sets, maxKg, otraRutina });
+
+  return (o: { routineId?: string; weekNumber?: number; dayName?: string; exerciseId?: string; name?: string }): CargaPrevia | null => {
+    const delEjercicio = candidatos.filter(c => mismo(c, o.exerciseId, o.name));
+    if (!delEjercicio.length) return null;
+    const semana = Number(o.weekNumber);
+    if (o.routineId && Number.isFinite(semana)) {
+      const previas = delEjercicio
+        .filter(c => String(c.routineId) === String(o.routineId) && c.semana != null && c.semana < semana)
+        .sort((a, b) =>
+          (b.semana! - a.semana!)
+          || (Number(b.dayName === o.dayName) - Number(a.dayName === o.dayName))
+          || b.fecha.localeCompare(a.fecha));
+      if (previas.length) return limpiar(previas[0]);
+    }
+    // Nunca lo hizo antes en esta rutina: lo último que movió en otra
+    const otra = delEjercicio
+      .filter(c => !o.routineId || String(c.routineId) !== String(o.routineId))
+      .sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+    return otra ? { ...limpiar(otra), otraRutina: true } : null;
+  };
+}
+
+/** "60 kg × 10 · 10 · 8" si todas las series tienen el mismo peso; si no, "60×10 · 62,5×8 kg". */
+export function resumenCarga(c: CargaPrevia): string {
+  if (!c.sets.length) return c.maxKg != null ? `${formatKg(c.maxKg)} kg (máx.)` : '';
+  const pesos = new Set(c.sets.map(s => s.weight));
+  const reps = c.sets.map(s => s.reps || '?');
+  if (pesos.size === 1) return `${formatKg(c.sets[0].weight!)} kg × ${reps.join(' · ')}`;
+  return `${c.sets.map(s => `${formatKg(s.weight!)}×${s.reps || '?'}`).join(' · ')} kg`;
+}
+
+/** Etiqueta de la carga previa: "Semana 2 · 5 dic" o "Última vez · 5 dic" (si fue en otra rutina). */
+export function etiquetaCarga(c: CargaPrevia): string {
+  const cuando = c.fecha ? ` · ${fechaCorta(c.fecha)}` : '';
+  return c.otraRutina || c.semana == null ? `Última vez${cuando}` : `Semana ${c.semana}${cuando}`;
+}
+
+/** Línea compacta con la carga previa, para mostrar debajo del nombre del ejercicio. */
+export function CargaPreviaTag({ carga }: { carga: CargaPrevia | null }) {
+  if (!carga) return null;
+  return (
+    <span className="wk-prev" title="Lo que hizo la vez anterior en este ejercicio">
+      <span>{etiquetaCarga(carga)}:</span> <b>{resumenCarga(carga)}</b>
+    </span>
+  );
+}
+
 /** El detalle de una sesión: ejercicio por ejercicio, cada serie con reps, kg y RPE. */
 export function WorkoutDetail({ log }: { log: WorkoutLog }) {
   return (

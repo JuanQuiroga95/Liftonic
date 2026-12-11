@@ -11,7 +11,7 @@ import { Dumbbell, TrendingUp, User, LogOut, Flame, CalendarDays, CircleCheck, C
 import { REST_OPTIONS, formatRest } from '@/lib/rest';
 import { Checkin } from '@/components/fit/Bienestar';
 import { Chat, useUnread } from '@/components/fit/Seguimiento';
-import { CalendarioFit, HistorialEntrenos, WorkoutDetail, ultimaVez, type WorkoutLog } from '@/components/fit/Entrenos';
+import { CalendarioFit, HistorialEntrenos, WorkoutDetail, cargasPrevias, CargaPreviaTag, etiquetaCarga, type WorkoutLog, type LegacyDay } from '@/components/fit/Entrenos';
 import { NutricionAlumno } from '@/components/fit/Nutricion';
 import { todayLocal, fechaCorta } from '@/components/fit/api';
 import dynamic from 'next/dynamic';
@@ -280,6 +280,7 @@ function RoutineViewer() {
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   // Historial detallado: muestra lo que hizo en días ya guardados y "la última vez" de cada ejercicio
   const [history, setHistory] = useState<WorkoutLog[]>([]);
+  const [legacyHistory, setLegacyHistory] = useState<LegacyDay[]>([]);
   const [reopenedDays, setReopenedDays] = useState<Record<string, boolean>>({});
   // Descansos que eligió el alumno (por ejercicio de la biblioteca): pisan o completan los del profe
   const [restPrefs, setRestPrefs] = useState<Record<string, { between?: number; after?: number }>>({});
@@ -289,7 +290,7 @@ function RoutineViewer() {
       const savedRest = localStorage.getItem(REST_PREFS_KEY);
       if (savedRest) setRestPrefs(JSON.parse(savedRest));
     } catch {}
-    fetch('/api/fit/history').then(r => r.ok ? r.json() : null).then(d => { if (d?.logs) setHistory(d.logs); }).catch(() => {});
+    fetch('/api/fit/history').then(r => r.ok ? r.json() : null).then(d => { if (d?.logs) setHistory(d.logs); if (d?.legacy) setLegacyHistory(d.legacy); }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -571,7 +572,7 @@ function RoutineViewer() {
       });
 
       if (res.ok) {
-        fetch('/api/fit/history').then(r => r.ok ? r.json() : null).then(d => { if (d?.logs) setHistory(d.logs); }).catch(() => {});
+        fetch('/api/fit/history').then(r => r.ok ? r.json() : null).then(d => { if (d?.logs) setHistory(d.logs); if (d?.legacy) setLegacyHistory(d.legacy); }).catch(() => {});
         setReopenedDays(prev => ({ ...prev, [day.id]: false }));
         const newProgress = await fetch('/api/alumno/progress').then(r => r.json());
         setCelebrationEvent({ trainedDays: newProgress.trainedDays });
@@ -609,7 +610,12 @@ function RoutineViewer() {
       exercises: (day.exercises || []).map((ex: any) => ({ name: ex.exercise_name, weight: ex.actual_weight })),
     };
   };
-  const lastTime = ultimaVez(history);
+  // Lo que movió en cada ejercicio la semana anterior (o la última vez), para no tener que ir a buscarlo
+  const cargaPrevia = cargasPrevias(history, legacyHistory);
+  const previaDe = (ex: any, day: any) => cargaPrevia({
+    routineId: routine.id, weekNumber: activeWeek?.week_number, dayName: day?.day_name,
+    exerciseId: ex.exercise_id, name: ex.exercise_name,
+  });
 
   const daysOfWeek = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const todayName = daysOfWeek[new Date().getDay()];
@@ -797,6 +803,7 @@ function RoutineViewer() {
                         const sets = ex.sets || [];
                         const doneCount = sets.filter((s: any) => completedSets[s.id]).length;
                         const allDone = sets.length > 0 && doneCount === sets.length;
+                        const prev = previaDe(ex, day);
 
                         return (
                           <motion.div
@@ -813,6 +820,7 @@ function RoutineViewer() {
                                     <span key={i} className={`wk-chip${c.kg ? ' kg' : ''}`}>{c.text}</span>
                                   ))}
                                 </span>
+                                <CargaPreviaTag carga={prev} />
                               </span>
                               <span className="wk-progress"><strong>{doneCount}/{sets.length}</strong>series</span>
                               <ChevronDown className="wk-chevron" size={18} strokeWidth={2} />
@@ -826,16 +834,14 @@ function RoutineViewer() {
                                   <button className="wk-info-btn" onClick={() => setInfoModal(ex)}><CirclePlay size={15} strokeWidth={2} /> Ver técnica</button>
                                 </div>
 
-                                {(() => {
-                                  const prev = lastTime[ex.exercise_id] || lastTime[ex.exercise_name];
-                                  if (!prev) return null;
-                                  return (
-                                    <div className="wk-last">
-                                      <span>La última vez ({fechaCorta(prev.fecha)}):</span>
-                                      {prev.sets.map((s, i) => <b key={i}>{s.reps ? `${s.reps}×` : ''}{s.weight} kg</b>)}
-                                    </div>
-                                  );
-                                })()}
+                                {prev && (
+                                  <div className="wk-last">
+                                    <span>{etiquetaCarga(prev)}:</span>
+                                    {prev.sets.length
+                                      ? prev.sets.map((s, i) => <b key={i}>{s.reps ? `${s.reps}×` : ''}{s.weight} kg</b>)
+                                      : <b>{prev.maxKg} kg (máx.)</b>}
+                                  </div>
+                                )}
 
                                 <div className="wk-rest">
                                   {(['between', 'after'] as const).map(kind => {

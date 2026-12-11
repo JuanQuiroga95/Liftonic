@@ -8,7 +8,7 @@ import RoutineBuilder from "../../RoutineBuilder";
 import { REST_OPTIONS, formatRest } from "@/lib/rest";
 import { BienestarProfe } from "@/components/fit/Bienestar";
 import { Chat, useUnread, AvisosOptIn } from "@/components/fit/Seguimiento";
-import { CalendarioFit, HistorialEntrenos } from "@/components/fit/Entrenos";
+import { CalendarioFit, HistorialEntrenos, cargasPrevias, CargaPreviaTag, type WorkoutLog, type LegacyDay } from "@/components/fit/Entrenos";
 import { NutricionProfe } from "@/components/fit/Nutricion";
 import dynamic from "next/dynamic";
 
@@ -42,6 +42,8 @@ export default function StudentDetailView() {
   const [expandedExercises, setExpandedExercises] = useState<Record<string, boolean>>({});
   const [routinesHistory, setRoutinesHistory] = useState<any[]>([]);
   const [selectedHistoryRoutine, setSelectedHistoryRoutine] = useState<any>(null);
+  // Entrenos guardados del alumno: para mostrar lo que movió la semana anterior en cada ejercicio
+  const [workoutLogs, setWorkoutLogs] = useState<{ logs: WorkoutLog[]; legacy: LegacyDay[] }>({ logs: [], legacy: [] });
   
   const [deletingRoutine, setDeletingRoutine] = useState(false);
   const [savingEx, setSavingEx] = useState<string | null>(null);
@@ -189,6 +191,11 @@ export default function StudentDetailView() {
         if (!data.error) setRoutine(data);
       });
 
+    fetch(`/api/fit/history?student_id=${id}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data?.logs) setWorkoutLogs({ logs: data.logs, legacy: data.legacy || [] }); })
+      .catch(() => {});
+
     // Fetch Routines History
     fetch(`/api/profesor/students/${id}/routines`)
       .then(r => r.json())
@@ -222,6 +229,11 @@ export default function StudentDetailView() {
   }, [id, params.id, isEditingRoutine]);
 
   const activeWeek = routine?.weeks?.[activeWeekIndex];
+  const cargaPrevia = cargasPrevias(workoutLogs.logs, workoutLogs.legacy);
+  const previaDe = (r: any, week: any, day: any, ex: any) => cargaPrevia({
+    routineId: r?.id, weekNumber: week?.week_number, dayName: day?.day_name,
+    exerciseId: ex.exercise_id, name: ex.exercise_name,
+  });
   
   const toggleExercise = (exId: string) => {
     setExpandedExercises(prev => ({ ...prev, [exId]: !prev[exId] }));
@@ -382,6 +394,7 @@ export default function StudentDetailView() {
                                 >
                                   <strong style={{ color: color.border }}>{ex.exercise_name}</strong>
                                   <span style={{ opacity: 0.8 }}>{summarizeSets(ex.sets)}</span>
+                                  <CargaPreviaTag carga={previaDe(routine, activeWeek, day, ex)} />
                                 </button>
                               );
                             }
@@ -389,7 +402,10 @@ export default function StudentDetailView() {
                             return (
                               <div key={ex.id} style={{ width: '100%', backgroundColor: 'var(--surface)', borderRadius: '1rem', border: '1px solid var(--border)', padding: '1rem', marginTop: '0.5rem' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
-                                  <h4 style={{ margin: 0, fontSize: '1.1rem', color: color.border }}>{ex.exercise_name}</h4>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                                    <h4 style={{ margin: 0, fontSize: '1.1rem', color: color.border }}>{ex.exercise_name}</h4>
+                                    <CargaPreviaTag carga={previaDe(routine, activeWeek, day, ex)} />
+                                  </div>
                                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                                     <button className="btn-primary" onClick={() => handleSaveSets(ex.id, ex.id)} disabled={savingEx === ex.id} style={{ fontSize: '0.875rem', padding: '0.25rem 0.75rem' }}>
                                       {savingEx === ex.id ? 'Guardando...' : 'Guardar Cambios'}
@@ -550,6 +566,7 @@ export default function StudentDetailView() {
                                 <button key={ex.id} onClick={() => toggleExercise(ex.id)} style={{ backgroundColor: color.bg, border: `1px solid ${color.border}`, padding: '0.5rem 1rem', borderRadius: '2rem', color: 'var(--foreground)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem' }}>
                                   <strong style={{ color: color.border }}>{ex.exercise_name}</strong>
                                   <span style={{ opacity: 0.8 }}>{summarizeSets(ex.sets)}</span>
+                                  <CargaPreviaTag carga={previaDe(selectedHistoryRoutine, selectedHistoryRoutine.weeks?.[activeWeekIndex], day, ex)} />
                                 </button>
                               );
                             }
@@ -557,7 +574,10 @@ export default function StudentDetailView() {
                             return (
                               <div key={ex.id} style={{ width: '100%', backgroundColor: 'var(--surface)', borderRadius: '1rem', border: '1px solid var(--border)', padding: '1rem', marginTop: '0.5rem' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
-                                  <h4 style={{ margin: 0, fontSize: '1.1rem', color: color.border }}>{ex.exercise_name}</h4>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                                    <h4 style={{ margin: 0, fontSize: '1.1rem', color: color.border }}>{ex.exercise_name}</h4>
+                                    <CargaPreviaTag carga={previaDe(selectedHistoryRoutine, selectedHistoryRoutine.weeks?.[activeWeekIndex], day, ex)} />
+                                  </div>
                                   <button className="btn-ghost" onClick={() => toggleExercise(ex.id)} style={{ fontSize: '0.875rem', padding: '0.25rem 0.75rem' }}>Cerrar</button>
                                 </div>
                                 <div style={{ paddingBottom: '0.5rem' }}>

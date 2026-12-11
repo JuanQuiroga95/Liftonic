@@ -1235,6 +1235,9 @@ a {
 .wk-rest select { width: 100%; padding: 0.5rem 0.55rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--surface-hover); color: var(--foreground); font: inherit; font-size: 0.85rem; text-transform: none; letter-spacing: 0; font-weight: 500; }
 .wk-last { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-size: 0.75rem; color: var(--foreground-muted); }
 .wk-last b { padding: 0.12rem 0.45rem; border-radius: 999px; background: var(--fx-accent-dim); color: var(--fx-accent-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Carga de la semana anterior, visible sin abrir el ejercicio */
+.wk-prev { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem; margin-top: 0.35rem; font-size: 0.72rem; line-height: 1.3; color: var(--foreground-muted); text-align: left; }
+.wk-prev b { color: var(--fx-accent-2); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ── Nutrición ── */
 .nu-dia { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
