@@ -3,7 +3,7 @@ import { fechaSchema, idSchema } from './validacion.ts'
 import { addDays, localDateStr, parseLocalDate } from '../localDate.ts'
 
 export const TIPOS_BLOQUE = ['entrada_calor', 'fuerza', 'circuito', 'emom', 'amrap', 'hiit', 'cardio', 'movilidad', 'vuelta_calma'] as const
-export const TIPOS_SERIE = ['aproximacion', 'efectiva', 'drop', 'rest-pause', 'al_fallo'] as const
+export const TIPOS_SERIE = ['aproximacion', 'efectiva', 'drop', 'rest-pause', 'myo', 'al_fallo'] as const
 const objetivo = (max: number) => z.number().min(0).max(max).nullable().default(null)
 // Al editar, el plan vuelve tal como lo devuelve la base, donde un texto vacío puede ser NULL.
 // `.default('')` solo cubre el campo ausente, no el null: sin esto, editar una sesión con un

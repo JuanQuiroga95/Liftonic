@@ -35,6 +35,8 @@ export const FIT_SCHEMA = `
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (student_id, fecha)
   );
+  ALTER TABLE exercises ADD COLUMN IF NOT EXISTS assisted BOOLEAN NOT NULL DEFAULT false;
+  ALTER TABLE wellness_checkins ADD COLUMN IF NOT EXISTS ciclo TEXT;
 
   CREATE TABLE IF NOT EXISTS chat_messages (
     id SERIAL PRIMARY KEY,

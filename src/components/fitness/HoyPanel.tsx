@@ -35,7 +35,7 @@ export default function HoyPanel({ userId, sesionId: elegidaAfuera, onPerfil, fa
   const s = datos.sesion
   if (!s && fallback) return <>{fallback}</>;
   if (!s) return <section className="fit-card fit-empty"><p className="fit-symbol">🗓️</p><h2>Todavía no tenés sesiones</h2><p>Tu profe te va a armar la primera. Mientras, completá tu anamnesis.</p><button className="fit-primary" onClick={onPerfil}>Completar mi perfil</button></section>
-  if (entrenando && s.estado !== 'hecha') return <div className="lf-features"><EntrenoModo sesion={s} ultimas={datos.ultimas} userId={userId} onSalir={() => { setEntrenando(false); setRecuperar(null); if (!recuperar) void cargar() }} /></div>
+  if (entrenando && s.estado !== 'hecha') return <div className="lf-features"><EntrenoModo sesion={s} ultimas={datos.ultimas} mejores={(datos as any).mejores} extras={(datos as any).extras} onRecargar={() => void cargar()} userId={userId} onSalir={() => { setEntrenando(false); setRecuperar(null); if (!recuperar) void cargar() }} /></div>
   const hoy = todayLocal(), esHoy = s.fecha === hoy, pendiente = s.fecha < hoy, empezada = !!s.inicio_at || !!leerLocal(userId, s.id)
   const dia = (f: string) => parseLocalDate(f).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })
   const atrasada = datos.atrasada

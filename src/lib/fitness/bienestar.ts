@@ -33,6 +33,7 @@ export type Dolor = z.infer<typeof dolorSchema>
 const escala = z.number().int().min(1).max(5)
 export const checkinSchema = z.object({
   fecha: fechaSchema,
+  ciclo: z.enum(['menstruación', 'sin sangrado', 'manchado']).nullable().optional(),
   sueno: escala, energia: escala, estres: escala, animo: escala,
   nota: z.string().trim().max(500).default(''),
   dolores: z.array(dolorSchema).max(20).default([]),

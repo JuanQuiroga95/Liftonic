@@ -1,5 +1,6 @@
 import { ensureFitSchema } from '@/lib/fit/schema';
-import { TRAINING_HISTORY_SCHEMA } from '@/lib/fit/training-schema';
+import { FIT_REGISTRO_SCHEMA } from './schemaRegistro';
+import { TRAINING_HISTORY_SCHEMA, TRAINING_HISTORY_DETALLE } from '@/lib/fit/training-schema';
 import { pool } from '@/lib/db';
 import { FITNESS_MIGRATIONS } from './migrations';
 
@@ -29,6 +30,13 @@ async function migrate() {
     if (!v2.rows.length) {
       await db.query(TRAINING_HISTORY_SCHEMA);
       await db.query('INSERT INTO fitness_schema_versions(version) VALUES(2)');
+    }
+    const v3 = await db.query('SELECT version FROM fitness_schema_versions WHERE version=3');
+    if (!v3.rows.length) {
+      for (const statement of FIT_REGISTRO_SCHEMA) await db.query(statement);
+      await db.query('ALTER TABLE fit_checkins ADD COLUMN IF NOT EXISTS ciclo TEXT');
+      await db.query(TRAINING_HISTORY_DETALLE);
+      await db.query('INSERT INTO fitness_schema_versions(version) VALUES(3)');
     }
     await db.query('COMMIT');
   } catch (e) { await db.query('ROLLBACK'); throw e; }

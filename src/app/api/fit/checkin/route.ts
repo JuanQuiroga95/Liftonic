@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     const hasta = requireDate(q.get('fecha') || q.get('hoy'));
     const dias = user.role === 'PROFESSOR' ? 120 : 30;
     const res = await query(
-      `SELECT ${COLS} FROM wellness_checkins WHERE student_id = $1 AND fecha BETWEEN $2::date AND $3::date ORDER BY fecha`,
+      `SELECT ${COLS}${user.role === 'ALUMNO' ? ', ciclo' : ''} FROM wellness_checkins WHERE student_id = $1 AND fecha BETWEEN $2::date AND $3::date ORDER BY fecha`,
       [student.id, restarDias(hasta, dias - 1), hasta]
     );
     const checkins = res.rows;
@@ -65,18 +65,20 @@ export async function POST(request: Request) {
     const student = await fitStudent(user);
     const body = await request.json();
     const fecha = requireDate(body.fecha);
+    const ciclo = body.ciclo ?? null;
+    if (ciclo !== null && !['menstruación','sin sangrado','manchado'].includes(ciclo)) throw new FitError('Registro de ciclo inválido.');
     const c = parseCheckin(body);
     if (!c) throw new FitError('Revisá las respuestas del check-in.');
 
     const puntaje = puntajeReadiness(c);
     const previo = await query('SELECT 1 FROM wellness_checkins WHERE student_id = $1 AND fecha = $2', [student.id, fecha]);
     await query(
-      `INSERT INTO wellness_checkins (student_id, fecha, sueno, energia, estres, animo, puntaje, nota, dolores)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `INSERT INTO wellness_checkins (student_id, fecha, sueno, energia, estres, animo, puntaje, nota, dolores, ciclo)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        ON CONFLICT (student_id, fecha) DO UPDATE SET sueno = EXCLUDED.sueno, energia = EXCLUDED.energia,
          estres = EXCLUDED.estres, animo = EXCLUDED.animo, puntaje = EXCLUDED.puntaje, nota = EXCLUDED.nota,
-         dolores = EXCLUDED.dolores, created_at = NOW()`,
-      [student.id, fecha, c.sueno, c.energia, c.estres, c.animo, puntaje, c.nota, JSON.stringify(c.dolores)]
+         dolores = EXCLUDED.dolores, ciclo = CASE WHEN $11 THEN EXCLUDED.ciclo ELSE wellness_checkins.ciclo END, created_at = NOW()`,
+      [student.id, fecha, c.sueno, c.energia, c.estres, c.animo, puntaje, c.nota, JSON.stringify(c.dolores), ciclo, body.ciclo !== undefined]
     );
 
     // Al profe solo le llega lo que pide que lo mire: semáforo rojo o una molestia fuerte/repetida.

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 import {PGlite} from '@electric-sql/pglite';
-import {TRAINING_HISTORY_SCHEMA} from '../src/lib/fit/training-schema.ts';
+import {FIT_REGISTRO_SCHEMA} from '../src/lib/fitness/schemaRegistro.ts';
+import {TRAINING_HISTORY_SCHEMA,TRAINING_HISTORY_DETALLE} from '../src/lib/fit/training-schema.ts';
 import {FITNESS_MIGRATIONS} from '../src/lib/fitness/migrations.ts';
 test('Liftonic identity bridge preserves passwords, maps ownership, imports media and repeats without duplicates',async()=>{
  const db=new PGlite();
@@ -21,7 +22,7 @@ test('Liftonic identity bridge preserves passwords, maps ownership, imports medi
   const client={query:async(sql:string,args?:unknown[])=>/pg_advisory_xact_lock/.test(sql)?{rows:[]}:args?.length?db.query(sql,args):(await db.exec(sql)).at(-1)||{rows:[]},release:()=>{}};
   const code=ts.transpileModule(fs.readFileSync('src/lib/fitness/setup.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
   const mod={exports:{} as {syncAccounts:(id:string)=>Promise<any>}};
-  new Function('require','module','exports',code)((id:string)=>id==='@/lib/db'?{pool:{connect:async()=>client}}:id.includes('training-schema')?{TRAINING_HISTORY_SCHEMA}:id.includes('fit/schema')?{ensureFitSchema:async()=>{}}:{FITNESS_MIGRATIONS:[...FITNESS_MIGRATIONS,"INSERT INTO fit_ejercicios(nombre,nombre_normalizado,origen) VALUES('Sentadilla','sentadilla','liftonic') ON CONFLICT DO NOTHING"]},mod,mod.exports);
+  new Function('require','module','exports',code)((id:string)=>id==='@/lib/db'?{pool:{connect:async()=>client}}:id.includes('training-schema')?{TRAINING_HISTORY_SCHEMA,TRAINING_HISTORY_DETALLE}:id.includes('schemaRegistro')?{FIT_REGISTRO_SCHEMA}:id.includes('fit/schema')?{ensureFitSchema:async()=>{}}:{FITNESS_MIGRATIONS:[...FITNESS_MIGRATIONS,"INSERT INTO fit_ejercicios(nombre,nombre_normalizado,origen) VALUES('Sentadilla','sentadilla','liftonic') ON CONFLICT DO NOTHING"]},mod,mod.exports);
   const id='00000000-0000-4000-8000-000000000002';
   const first=await mod.exports.syncAccounts(id);
   const again=await mod.exports.syncAccounts(id);

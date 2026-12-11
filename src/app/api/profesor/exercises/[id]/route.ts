@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
+import { ensureFitSchema } from '@/lib/fit/schema';
 import { query } from '@/lib/db';
 
 export async function PUT(request: Request, { params }: any) {
@@ -11,12 +12,13 @@ export async function PUT(request: Request, { params }: any) {
     }
 
     const { id } = await params;
-    const { name, description, variation, media } = await request.json();
+    await ensureFitSchema();
+    const { name, description, variation, media, assisted } = await request.json();
 
     // Actualizar datos básicos
     await query(
-      'UPDATE exercises SET name = $1, description = $2, variation = $3 WHERE id = $4',
-      [name, description || null, variation || null, id]
+      'UPDATE exercises SET name = $1, description = $2, variation = $3, assisted = COALESCE($5,assisted) WHERE id = $4',
+      [name, description || null, variation || null, id, typeof assisted === 'boolean' ? assisted : null]
     );
 
     // Recrear medios

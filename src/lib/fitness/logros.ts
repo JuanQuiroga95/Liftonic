@@ -3,9 +3,12 @@ import { lunesDe } from './sesiones.ts'
 import { rm1 } from './fuerza.ts'
 import { formatoKg } from './entreno.ts'
 import { xpTotal } from './rangos.ts'
+import { volumenDe } from './seriesExtra.ts'
 
 export type SesionHist = { id: number; fecha: string; estado: string; titulo?: string }
-export type SerieHist = { sesion_id: number; fecha: string; ejercicio_id: number; ejercicio: string; kg: number; reps: number; rir: number | null }
+// `volumen` lo calcula historialCliente con lados y sub-series; `asistencia` es la ayuda original de un asistido
+// (en esos, `kg` ya es la carga neta). Las filas viejas o sin migrar no los traen y vale kg × reps.
+export type SerieHist = { sesion_id: number; fecha: string; ejercicio_id: number; ejercicio: string; kg: number; reps: number; rir: number | null; volumen?: number; asistencia?: number }
 export type RecordEvento = { tipo: 'kg' | '1rm' | 'reps'; ejercicio_id: number; ejercicio: string; fecha: string; sesion_id: number; kg: number; reps: number; valor: number }
 export type Medalla = { codigo: string; titulo: string; fecha: string }
 
@@ -123,7 +126,7 @@ export function medallas(sesiones: SesionHist[], series: SerieHist[], hoy: strin
   dar('racha_4', fechaHito(4)); dar('racha_12', fechaHito(12))
   const porFecha = [...series].sort((a, b) => a.fecha.localeCompare(b.fecha))
   let acumulado = 0, t10: string | undefined, t100: string | undefined
-  for (const s of porFecha) { acumulado += s.kg * s.reps; if (!t10 && acumulado >= 10000) t10 = s.fecha; if (!t100 && acumulado >= 100000) t100 = s.fecha }
+  for (const s of porFecha) { acumulado += volumenDe(s); if (!t10 && acumulado >= 10000) t10 = s.fecha; if (!t100 && acumulado >= 100000) t100 = s.fecha }
   dar('toneladas_10', t10); dar('toneladas_100', t100)
   dar('primer_record', records(series)[0]?.fecha)
   return out.sort((a, b) => a.fecha.localeCompare(b.fecha))
@@ -132,8 +135,8 @@ export function medallas(sesiones: SesionHist[], series: SerieHist[], hoy: strin
 export function resumenProgreso(sesiones: SesionHist[], series: SerieHist[], hoy: string) {
   const hechas = sesiones.filter(s => s.estado === 'hecha')
   const lunes = lunesDe(hoy), mes = hoy.slice(0, 7)
-  const kgTotal = series.reduce((t, s) => t + s.kg * s.reps, 0)
-  const kgSemana = series.filter(s => s.fecha >= lunes && s.fecha <= hoy).reduce((t, s) => t + s.kg * s.reps, 0)
+  const kgTotal = series.reduce((t, s) => t + volumenDe(s), 0)
+  const kgSemana = series.filter(s => s.fecha >= lunes && s.fecha <= hoy).reduce((t, s) => t + volumenDe(s), 0)
   const r = rachas(sesiones, hoy)
   const recs = records(series)
   return {
@@ -153,9 +156,9 @@ export function resumenSemana(sesiones: SesionHist[], series: SerieHist[], lunes
   const dentro = (f: string) => f >= lunes && f <= domingo
   return {
     dias: new Set(sesiones.filter(s => s.estado === 'hecha' && dentro(s.fecha)).map(s => s.fecha)).size,
-    kg: Math.round(series.filter(s => dentro(s.fecha)).reduce((t, s) => t + s.kg * s.reps, 0)),
+    kg: Math.round(series.filter(s => dentro(s.fecha)).reduce((t, s) => t + volumenDe(s), 0)),
     records: records(series).filter(r => dentro(r.fecha)).length,
     // El volumen de cada día, de lunes a domingo, para las barras del perfil.
-    porDia: Array.from({ length: 7 }, (_, i) => Math.round(series.filter(s => s.fecha === addDays(lunes, i)).reduce((t, s) => t + s.kg * s.reps, 0))),
+    porDia: Array.from({ length: 7 }, (_, i) => Math.round(series.filter(s => s.fecha === addDays(lunes, i)).reduce((t, s) => t + volumenDe(s), 0))),
   }
 }

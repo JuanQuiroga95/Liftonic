@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
+import { syncAccounts } from '@/lib/fitness/setup';
 import { query } from '@/lib/db';
 
 export async function GET(request: Request) {
@@ -25,6 +26,14 @@ export async function GET(request: Request) {
     }
 
     const routine = routineRes.rows[0];
+    const account = await syncAccounts(userId);
+    routine.userId = account.id;
+    const meta = await query(`SELECT x.liftonic_id AS id,x.nombre AS name,x.grupo_muscular_principal AS grupo,x.patron,x.equipamiento,x.unilateral,e.assisted
+      FROM fit_ejercicios x JOIN exercises e ON e.id=x.liftonic_id WHERE x.profe_id IS NULL ORDER BY x.nombre`);
+    routine.catalogo = meta.rows;
+    const peso = await query(`SELECT COALESCE((SELECT v.peso_kg FROM fit_evaluaciones v JOIN fit_clientes c ON c.id=v.cliente_id WHERE c.usuario_id=$2 AND v.peso_kg IS NOT NULL ORDER BY v.fecha DESC,v.id DESC LIMIT 1),
+      (SELECT a.current_weight FROM anamnesis a WHERE user_id=$1 AND COALESCE((to_jsonb(a)->>'is_active')::boolean,true) LIMIT 1)) AS kg`,[userId,account.id]);
+    routine.peso = peso.rows[0]?.kg == null ? null : Number(peso.rows[0].kg);
 
     // Build the full routine object with weeks, days, and exercises
     const weeksRes = await query('SELECT * FROM routine_weeks WHERE routine_id = $1 ORDER BY week_number ASC', [routine.id]);

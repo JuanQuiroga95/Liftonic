@@ -6,6 +6,7 @@ import { addDays, todayLocal, diasEntreFechas } from '@/lib/localDate'
 import { fitApi, mensajeError } from './api'
 import type { Cliente } from './ClientesPanel'
 import SesionConstructor from './SesionConstructor'
+import Pausas from './Pausas'
 import SesionVista from './SesionVista'
 
 const CalendarioPanel = dynamic(() => import('./Calendar'), { loading: () => <p>Cargando calendario…</p> })
@@ -61,6 +62,7 @@ export default function CalendarioFitPanel({ clienteId, soloLectura = false, onE
   return <section>{error && <p role="alert" className="fit-error">{error}</p>}{mensaje && <p role="status">{mensaje}</p>}
     {!soloLectura && <div className="fit-header"><h1>Calendario individual</h1><button className="fit-primary" onClick={() => setEditor({fecha})}>+ Nueva sesión</button></div>}
     {!soloLectura && !clienteId && <label className="fit-form">Cliente<select value={filtro} onChange={e=>setFiltro(Number(e.target.value))}><option value={0}>Todos mis clientes</option>{clientes.filter(c=>c.activo).map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>}
+    {(soloLectura || filtro > 0) && <Pausas key={filtro} clienteId={filtro || undefined} />}
     <CalendarioPanel modo="individual" sujeto={clientes.find(c=>c.id===filtro)} fecha={fecha} vista={vista} sesiones={sesiones} onFecha={setFecha} onVista={setVista}
       onDia={dia=>{setFecha(dia);if(soloLectura)return;setEditor({fecha:dia})}} onSesion={id=>void abrir(id)}
       onMover={soloLectura ? undefined : (id,dia)=>{ const s=sesiones.find(s=>s.id===id);if(s)void accion(async()=>{await fitApi('sesiones','PATCH',{id,fecha:dia,version:s.version})}) }} />
@@ -71,7 +73,7 @@ export default function CalendarioFitPanel({ clienteId, soloLectura = false, onE
         {seleccion.estado!=='hecha' && !!seleccion.rutina_siguientes && <button disabled={ocupado} onClick={()=>borrar(true)}>Borrar esta y las {seleccion.rutina_siguientes} siguientes de la rutina</button>}
         {seleccion.estado==='salteada' && <button disabled={ocupado} onClick={()=>void accion(async()=>{await fitApi('sesiones','PATCH',{id:seleccion.id,version:seleccion.version,estado:'planificada'});setSeleccion(null)})}>Volver a planificada</button>}
       </>}{soloLectura && seleccion.estado==='planificada' && onEntrenar && <button className="fit-primary" onClick={()=>onEntrenar(seleccion.id)}>Empezar</button>}
-    </div><SesionVista plan={seleccion} />{seleccion.estado==='hecha' && <p>Completada · RPE {seleccion.rpe_sesion} · {seleccion.duracion_real_min} min · {seleccion.comentario_cliente}</p>}</div>}
+    </div><SesionVista plan={seleccion} extras={(seleccion as any).extras} />{seleccion.estado==='hecha' && <p>Completada · RPE {seleccion.rpe_sesion} · {seleccion.duracion_real_min} min · {seleccion.comentario_cliente}</p>}</div>}
     {!soloLectura && <details className="fit-card fit-form" style={{marginTop:24}}><summary>Copiar semanas y usar plantillas</summary>
       <label>Fecha de destino<input type="date" value={destino} onChange={e=>setDestino(e.target.value)} /></label><div className="fit-actions"><button disabled={ocupado} onClick={copiarSemana}>Duplicar semana visible</button></div>
       <label>Nombre para guardar el período<input placeholder="Ej.: Mesociclo fuerza octubre" value={nombrePlantilla} onChange={e=>setNombrePlantilla(e.target.value)} /></label><label>Semanas desde el lunes visible<select value={semanas} onChange={e=>setSemanas(Number(e.target.value))}><option value={1}>Una semana</option><option value={4}>Mesociclo de 4 semanas</option></select></label><button disabled={ocupado||!nombrePlantilla} onClick={guardarPlantilla}>Guardar período como plantilla</button>

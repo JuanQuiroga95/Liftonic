@@ -17,6 +17,9 @@ export default function CheckinBienestar() {
   const hoy = todayLocal()
   const [estado, setEstado] = useState<'cargando' | 'oculto' | 'form' | 'hecho'>('cargando')
   const [r, setR] = useState<Respuestas>({})
+  const [historialCiclo, setHistorialCiclo] = useState<{ fecha: string; ciclo: string; puntaje: number }[]>([])
+  const [ciclo, setCiclo] = useState('')
+  const [admiteCiclo, setAdmiteCiclo] = useState(false)
   const [duele, setDuele] = useState<boolean | null>(null)
   const [dolores, setDolores] = useState<Dolor[]>([])
   const [vista, setVista] = useState<'frente' | 'espalda'>('frente')
@@ -28,6 +31,9 @@ export default function CheckinBienestar() {
   useEffect(() => {
     fitApi(`bienestar?fecha=${hoy}`).then(d => {
       if (!d.disponible) return setEstado('oculto')
+      setAdmiteCiclo(!!d.admite_ciclo)
+      setCiclo(d.checkin?.ciclo || '')
+      setHistorialCiclo((d.checkins || []).filter((k: { ciclo?: string }) => !!k.ciclo))
       if (d.checkin) {
         const k = d.checkin
         setR({ sueno: k.sueno, energia: k.energia, estres: k.estres, animo: k.animo })
@@ -54,14 +60,19 @@ export default function CheckinBienestar() {
     if (!completo || guardando) return
     setGuardando(true); setError('')
     try {
-      const d = await fitApi('bienestar', 'POST', { fecha: hoy, ...r, dolores: duele ? dolores : [] })
+      const d = await fitApi('bienestar', 'POST', { fecha: hoy, ...r, ...(admiteCiclo ? { ciclo: ciclo || null } : {}), dolores: duele ? dolores : [] })
       vibrar([10, 40, 10])
+      setHistorialCiclo(prev => [...prev.filter(k => k.fecha !== hoy), ...(ciclo ? [{fecha:hoy,ciclo,puntaje:d.puntaje}] : [])])
       setResultado({ puntaje: d.puntaje, ...d.sugerencia }); setEstado('hecho'); setEditando(null)
     } catch (e) { setError(mensajeError(e)) } finally { setGuardando(false) }
   }
 
+  const cicloReciente = historialCiclo.length > 0 && <details className="ck-escala">
+    <summary>Mi ciclo y bienestar · últimos 30 días</summary>
+    <ul>{historialCiclo.map(k => <li key={k.fecha}>{k.fecha.split('-').reverse().join('/')} · {k.ciclo} · bienestar {k.puntaje}/100</li>)}</ul>
+  </details>
   if (estado === 'cargando' || estado === 'oculto') return null
-  if (estado === 'hecho' && resultado) return <ResultadoCheckin res={resultado} zonas={(duele ? dolores : []).map(d => nombreZona(d.zona, d.vista, d.lado))} onRehacer={() => setEstado('form')} />
+  if (estado === 'hecho' && resultado) return <><ResultadoCheckin res={resultado} zonas={(duele ? dolores : []).map(d => nombreZona(d.zona, d.vista, d.lado))} onRehacer={() => setEstado('form')} />{cicloReciente}</>
 
   return (
     <section className="fit-card ck" aria-labelledby="ck-titulo">
@@ -88,6 +99,11 @@ export default function CheckinBienestar() {
           <button type="button" aria-pressed={duele === true} onClick={() => setDuele(true)}>Sí, marcarlo</button>
         </div>
       </fieldset>
+      {admiteCiclo && <label>Ciclo menstrual (opcional, solo visible para vos)
+        <select value={ciclo} onChange={e => setCiclo(e.target.value)}>
+          <option value="">Sin registrar</option><option value="menstruación">Menstruación</option>
+          <option value="manchado">Manchado</option><option value="sin sangrado">Sin sangrado</option>
+        </select></label>}
       {duele && (
         <div className="ck-cuerpo">
           <div className="ck-cuerpo-dibujo">

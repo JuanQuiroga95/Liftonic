@@ -29,6 +29,10 @@ async function guardarObjetivo(sql: ReturnType<typeof getDb>, id: number, texto:
   if (!t) return
   await sql`UPDATE fit_ejercicios SET objetivo=${t} WHERE id=${id}`.catch(e => { if (!faltaMigracionFit(e)) throw e })
 }
+// Columna nueva (asistido): entre el deploy y la migración se guarda el resto igual.
+async function guardarAsistido(sql: ReturnType<typeof getDb>, id: number, asistido: boolean) {
+  await sql`UPDATE fit_ejercicios SET asistido=${asistido} WHERE id=${id}`.catch(e => { if (!faltaMigracionFit(e)) throw e })
+}
 export async function GET(req: NextRequest) {
   try {
     const s = await sesionFit(req, true)
@@ -51,7 +55,7 @@ export async function POST(req: NextRequest) {
       SELECT ${d.nombre},${nombreNormalizado(d.nombre)},${d.grupo_muscular_principal},${d.grupos_secundarios},
         ${d.patron},${d.equipamiento},${d.unilateral},${d.descripcion},${d.video_url},${d.video_tipo},'profe',usuario_id,gym_id,true
       FROM fit_profes WHERE usuario_id=${s.userId} RETURNING id`
-    if (rows[0]) await guardarObjetivo(sql, rows[0].id, objetivo)
+    if (rows[0]) { await guardarObjetivo(sql, rows[0].id, objetivo); await guardarAsistido(sql, rows[0].id, d.asistido) }
     return NextResponse.json({ ok: true, id: rows[0].id }, { status: 201 })
   } catch (e) { return errorFit(e) }
 }
@@ -91,6 +95,7 @@ export async function PUT(req: NextRequest) {
         grupos_secundarios=${d.grupos_secundarios},patron=${d.patron},equipamiento=${d.equipamiento},unilateral=${d.unilateral},descripcion=${d.descripcion},
         video_url=${d.video_url},video_tipo=${d.video_tipo},mapeo_revisado=true WHERE id=${id} AND profe_id=${s.userId}`.catch(e => { throw yaExiste(e) })
       await guardarObjetivo(sql, id, objetivo)
+      await guardarAsistido(sql, id, d.asistido)
       return NextResponse.json({ ok: true, id })
     }
     const [copia] = await sql.transaction([
@@ -102,6 +107,7 @@ export async function PUT(req: NextRequest) {
       sql`INSERT INTO fit_ejercicios_ocultos(profe_id,ejercicio_id,gym_id) SELECT usuario_id,${id},gym_id FROM fit_profes WHERE usuario_id=${s.userId} ON CONFLICT DO NOTHING`,
     ]).catch(e => { throw yaExiste(e) })
     await guardarObjetivo(sql, copia[0].id, objetivo)
+    await guardarAsistido(sql, copia[0].id, d.asistido)
     return NextResponse.json({ ok: true, id: copia[0].id, copia: true })
   } catch (e) { return errorFit(e) }
 }

@@ -1,12 +1,16 @@
 import { z } from 'zod'
 import { fechaSchema, idSchema } from './validacion.ts'
 import { lunesDe, type SesionFitPlan } from './sesiones.ts'
+import { extraSchema, volumenSerie } from './seriesExtra.ts'
 
 // El registro viaja entero en cada sincronización (estado, no eventos): así un reintento
 // después de perder señal es idempotente y desmarcar una serie también llega al servidor.
 const serieRealSchema = z.object({
   serie_plan_id: idSchema, reps: z.number().int().min(0).max(1000), kg: z.number().min(0).max(2000),
   rir: z.number().min(0).max(10).nullable().default(null), hecha_at: z.string().datetime({ offset: true }),
+  // Lados, sub-series o mancuerna (src/lib/fit/seriesExtra.ts). Opcional: los registros viejos que
+  // quedaron en el celu sin enviar siguen siendo válidos.
+  extra: extraSchema.nullable().optional(),
 })
 export const registroSchema = z.object({
   sesion_id: idSchema, inicio_at: z.string().datetime({ offset: true }),
@@ -19,6 +23,11 @@ export const registroSchema = z.object({
     // Día (del celu) en que la terminó: la sesión pasa a ese día si estaba planificada para otro.
     fecha: fechaSchema.optional(),
   }).nullable().default(null),
+  // Nota fija del alumno por ejercicio y nota del día por ejercicio de la sesión ("" la borra).
+  notas_ejercicio: z.array(z.object({ ejercicio_id: idSchema, texto: z.string().max(500) })).max(100).optional(),
+  notas_sesion: z.array(z.object({ sesion_ejercicio_id: idSchema, texto: z.string().max(1000) })).max(300).optional(),
+  // Aceptó el ajuste sugerido por un bienestar bajo.
+  ajuste: z.string().max(200).nullable().optional(),
 })
 export type Registro = z.infer<typeof registroSchema>
 export type SerieReal = Registro['series'][number]
@@ -71,7 +80,7 @@ export function progreso(plan: Pick<SesionFitPlan, 'bloques'>, series: Pick<Seri
   return { total, hechas, pct: total ? Math.round(hechas / total * 100) : 0 }
 }
 
-export const tonelaje = (series: Pick<SerieReal, 'kg' | 'reps'>[]) => series.reduce((t, s) => t + s.kg * s.reps, 0)
+export const tonelaje = (series: Pick<SerieReal, 'kg' | 'reps' | 'extra'>[]) => series.reduce((t, s) => t + volumenSerie(s.kg, s.reps, s.extra), 0)
 
 /** Segundos que faltan del descanso; nunca negativo, aunque el celu se haya dormido en el medio. */
 export function descansoRestante(finMs: number | null, ahora = Date.now()): number {

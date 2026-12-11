@@ -6,6 +6,7 @@ import { lunesDe } from '@/lib/fitness/sesiones'
 import { fechaSchema, idSchema } from '@/lib/fitness/validacion'
 import { addDays } from '@/lib/localDate'
 import { avisarCierre } from '@/lib/fitness/historial'
+import { EXTRAS_VACIOS, guardarExtras, leerExtras, leerMejores } from '@/lib/fitness/registroExtras'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
       id = sesionParaHoy(lista, hoy)?.id ?? null
       const a = sesionAtrasada(lista, hoy)
       if (a && a.id !== id) atrasada = { id: a.id, fecha: a.fecha, titulo: a.titulo }
-      if (!id) return NextResponse.json({ sesion: null, ultimas: [], atrasada })
+      if (!id) return NextResponse.json({ sesion: null, ultimas: [], atrasada, mejores: [], extras: EXTRAS_VACIOS })
     }
     const rows = await sql`SELECT *,fecha::text,hora::text FROM fit_sesiones_detalle WHERE id=${id} AND cliente_id=${c.id}`
     if (!rows.length) throw new ErrorFit('Sesión no encontrada', 404)
@@ -38,7 +39,9 @@ export async function GET(req: NextRequest) {
       JOIN fit_sesion_bloques b ON b.id=e.bloque_id JOIN fit_sesiones s ON s.id=b.sesion_id
       WHERE s.cliente_id=${c.id} AND s.id<>${id} AND e.ejercicio_id=ANY(${ids}::int[])
       ORDER BY e.ejercicio_id,s.fecha DESC,r.kg DESC,r.reps DESC` : []
-    return NextResponse.json({ sesion: rows[0], ultimas, atrasada })
+    // Mejores marcas (récord en el momento) y lo nuevo del registro: notas, cambios, asistidos.
+    const [mejores, extras] = await Promise.all([leerMejores(sql, c.id, id, ids), leerExtras(sql, c.id, id, ids)])
+    return NextResponse.json({ sesion: rows[0], ultimas, atrasada, mejores, extras })
   } catch (e) { return errorFit(e) }
 }
 
@@ -51,6 +54,8 @@ export async function POST(req: NextRequest) {
     const sql = getDb()
     const rows = await sql`SELECT fit_registrar_entreno(${c.id},${d.sesion_id},${d.inicio_at}::timestamptz,${JSON.stringify(d.series)}::jsonb,
       ${JSON.stringify(d.rpe_ejercicios)}::jsonb,${JSON.stringify(d.fin)}::jsonb) AS estado`
+    // Lados, sub-series, notas y ajuste: aparte, y nunca rompen el guardado de lo anterior.
+    if (rows[0].estado !== 'cerrada') await guardarExtras(sql, c.id, d)
     // La sesión queda en el día en que realmente la hizo (la del lunes hecha el martes, o una
     // adelantada), así el calendario del profe, la nutrición y la carga muestran lo que pasó.
     // Solo días cercanos: un registro offline que llega tarde no la manda a cualquier fecha.
@@ -58,6 +63,7 @@ export async function POST(req: NextRequest) {
       WHERE id=${d.sesion_id} AND cliente_id=${c.id} AND estado='hecha' AND fecha<>${d.fin.fecha}::date
         AND ${d.fin.fecha}::date BETWEEN CURRENT_DATE-7 AND CURRENT_DATE+1`
     // Récords y medallas vuelven en la respuesta para festejarlos en pantalla, además de la push.
+    if (rows[0].estado === 'hecha') await sql`UPDATE fit_sesiones SET updated_at=now() WHERE id=${d.sesion_id} AND cliente_id=${c.id}`
     const logros = rows[0].estado === 'hecha' ? await avisarCierre(c.id, d.sesion_id) : null
     return NextResponse.json({ ok: true, estado: rows[0].estado, logros })
   } catch (e) { return errorFit(e) }

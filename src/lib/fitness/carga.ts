@@ -4,6 +4,7 @@ import { addDays, diasEntreFechas, parseLocalDate } from '../localDate.ts'
 import { lunesDe } from './sesiones.ts'
 import { rm1 } from './fuerza.ts'
 import type { SerieHist } from './logros.ts'
+import { volumenDe } from './seriesExtra.ts'
 
 // Control de carga de UN cliente. Reusa las mismas fórmulas del plantel (ACWR, monotonía,
 // strain) con una serie de un solo sujeto, y suma lo propio del gimnasio: volumen por grupo.
@@ -51,7 +52,7 @@ export function volumenPorGrupo(series: SerieCarga[], lunes: string) {
     if (!enSemana(s.fecha, lunes) || s.tipo === 'aproximacion' || s.reps <= 0) continue
     const principal = s.grupo?.trim() || 'Sin grupo'
     const g = fila(principal)
-    g.series++; g.volumen += s.kg * s.reps
+    g.series++; g.volumen += volumenDe(s)
     for (const secundario of new Set(s.secundarios || [])) if (secundario && secundario !== principal) fila(secundario).secundarias++
   }
   return Array.from(grupos.values()).map(g => ({ ...g, volumen: Math.round(g.volumen * 10) / 10 })).sort((a, b) => b.series - a.series || a.grupo.localeCompare(b.grupo))
@@ -88,7 +89,7 @@ export function cuadroSemana(series: SerieCarga[], rpes: RpeHist[], lunes: strin
     const semana = todas.filter(s => enSemana(s.fecha, lunes))
     const ref = Math.max(0, ...todas.filter(s => s.fecha <= domingo).map(s => rm1(s.kg, s.reps, s.rir) ?? 0))
     const efectivas = semana.filter(esEfectiva)
-    const ton = (xs: SerieCarga[]) => Math.round(xs.reduce((t, s) => t + s.kg * s.reps, 0))
+    const ton = (xs: SerieCarga[]) => Math.round(xs.reduce((t, s) => t + volumenDe(s), 0))
     const tonelaje = ton(semana), tonelaje_prev = ton(todas.filter(s => enSemana(s.fecha, previo)))
     const rmSemana = Math.max(0, ...semana.map(s => rm1(s.kg, s.reps, s.rir) ?? 0))
     return {

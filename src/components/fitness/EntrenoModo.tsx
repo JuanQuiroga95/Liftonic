@@ -10,10 +10,15 @@ import { activarPush } from '@/components/fitness/PushNotifications'
 import { ETIQUETA_BLOQUE, modoBloque, resumenBloque } from '@/lib/fitness/bloques'
 import TimerBloque from './TimerBloque'
 import RelojSerie from './RelojSerie'
+import { semaforo } from '@/lib/fitness/bienestar'
 import { todayLocal } from '@/lib/localDate'
+import { EXTRAS_VACIOS, ETIQUETA_SERIE, TIPOS_CON_SUB, cargaNeta, recordEnVivo, repsPorLado, sumarAMejor, volumenSerie, type ExtraSerie, type ExtrasSesion, type Mejor } from '@/lib/fitness/seriesExtra'
+import { Aproximacion, CalculadoraDiscos, CambiarEjercicio, NotaHoy, NotasArriba, guardarPref, leerConfigDiscos, leerPref, type PrefEjercicio } from './EntrenoExtras'
+import { fitApi, mensajeError } from './api'
 
 type SesionDetalle = SesionFitPlan & { inicio_at?: string | null; bloques: any[] }
-type Borrador = { kg: string; reps: string; rir: string }
+type Sub = { kg: string; reps: string }
+type Borrador = { kg: string; reps: string; rir: string; izq: string; der: string; sub: Sub[] }
 const CARITAS: Record<number, string> = { 1: '😌', 2: '😊', 3: '🙂', 4: '😐', 5: '😕', 6: '😮‍💨', 7: '😤', 8: '😣', 9: '🥵', 10: '😵' }
 const ESFUERZO = ['Muy suave', 'Suave', 'Fácil', 'Moderado', 'Algo exigente', 'Exigente', 'Muy exigente', 'Muy duro', 'Casi máximo', 'Máximo']
 const mmss = (seg: number) => `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`
@@ -31,6 +36,7 @@ function registroInicial(userId: number, s: SesionDetalle): Registro {
   if (local) return local
   const series = s.bloques.flatMap(b => b.ejercicios.flatMap((e: any) => e.series.filter((r: any) => r.real).map((r: any) => ({
     serie_plan_id: r.id, reps: Number(r.real.reps), kg: Number(r.real.kg), rir: r.real.rir === null ? null : Number(r.real.rir), hecha_at: r.real.hecha_at,
+    ...(r.real.extra ? { extra: r.real.extra } : {}),
   }))))
   const rpe_ejercicios = s.bloques.flatMap(b => b.ejercicios.filter((e: any) => e.rpe_real).map((e: any) => ({ sesion_ejercicio_id: e.id, rpe: Number(e.rpe_real) })))
   return { sesion_id: s.id, inicio_at: s.inicio_at || new Date().toISOString(), series, rpe_ejercicios, fin: null }
@@ -42,9 +48,30 @@ function Confetti({ n = 48 }: { n?: number }) {
   return <div className="fit-confetti" aria-hidden>{piezas.map((p, i) => <i key={i} style={{ left: `${p.left}%`, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`, background: p.color, ['--giro' as any]: `${p.giro}deg`, ['--deriva' as any]: `${p.deriva}px` }} />)}</div>
 }
 
-export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesion: SesionDetalle; ultimas: UltimaVez[]; userId: number; onSalir: () => void }) {
+export default function EntrenoModo({ sesion: original, ultimas, userId, onSalir, mejores = [], extras, onRecargar }: {
+  sesion: SesionDetalle; ultimas: UltimaVez[]; userId: number; onSalir: () => void
+  mejores?: { ejercicio_id: number; kg: number; rm: number }[]; extras?: ExtrasSesion | null; onRecargar?: () => void
+}) {
+  const ex = extras ?? EXTRAS_VACIOS
+  const [reg, setReg] = useState<Registro>(() => registroInicial(userId, original))
+  const [bajo, setBajo] = useState(false)
+  const ajustada = !!(reg.ajuste || ex.ajuste)
+  useEffect(() => {
+    let vigente = true
+    if (ex.ejercicios.length) fetch(`/api/fit/checkin?fecha=${todayLocal()}`).then(r => r.json()).then(d => {
+      if (vigente && d.checkin) setBajo(semaforo(d.checkin.puntaje) === 'rojo')
+    }).catch(() => {})
+    return () => { vigente = false }
+  }, [original.id, ex.ejercicios.length])
+  const sesion = useMemo(() => ajustada ? { ...original, bloques: original.bloques.map(b => b.tipo !== 'fuerza' ? b : {
+    ...b, ejercicios: b.ejercicios.map((e: any) => {
+      const efectivas = e.series.filter((s: any) => s.tipo === 'efectiva')
+      const quitar = efectivas.length > 1 ? efectivas.at(-1).id : null
+      return { ...e, series: e.series.filter((s: any) => s.id !== quitar).map((s: any) => s.tipo === 'efectiva'
+        ? { ...s, rir_obj: Math.max(3, Number(s.rir_obj)) } : s) }
+    })
+  }) } : original, [original, ajustada])
   const pasos = useMemo(() => sesion.bloques.flatMap(b => b.ejercicios.map((e: any) => ({ bloque: b, ej: e }))), [sesion])
-  const [reg, setReg] = useState<Registro>(() => registroInicial(userId, sesion))
   // Al volver (Continuar, recarga, se cerró la pestaña) se retoma donde quedó: el ejercicio
   // guardado o, si no hay, el primero con series sin marcar. El descanso sigue corriendo si
   // todavía no venció.
@@ -67,7 +94,7 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
   const [terminado, setTerminado] = useState(false)
   const [logros, setLogros] = useState<Logros>(null)
   const [dir, setDir] = useState<'adelante' | 'atras'>('adelante')
-  const [festejoSerie, setFestejoSerie] = useState<{ id: number; n: number; texto: string } | null>(null)
+  const [festejoSerie, setFestejoSerie] = useState<{ id: number; n: number; texto: string; record?: boolean } | null>(null)
   const [descansoId, setDescansoId] = useState(0)
   const [descansoTotal, setDescansoTotal] = useState(inicio.total)
   const [descansoTipo, setDescansoTipo] = useState<Descanso['tipo']>(inicio.tipo)
@@ -98,6 +125,38 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
   const cuentaCompletada = useRef<number | null>(null)
   useEffect(() => setPermiso(permisoAvisos()), [])
   const ultimo = useRef(reg)
+
+  // ─── Lados, mancuernas, asistidos, récords, notas y "máquina ocupada" ───────
+  const [prefs, setPrefs] = useState<Record<number, PrefEjercicio>>({})
+  const [discos, setDiscos] = useState<number | null>(null)
+  const [cambiar, setCambiar] = useState(false)
+  // El festejo de récord queda tapado por el descanso que arranca al instante: se repite adentro.
+  const [recordDescanso, setRecordDescanso] = useState<string | null>(null)
+  const infoEj = (id: number) => ex.ejercicios.find(x => x.id === id)
+  const pref = (id: number) => prefs[id] ?? leerPref(userId, id)
+  const esAsistido = (e: any) => !!infoEj(e.ejercicio_id)?.asistido
+  const esUnilateral = (e: any) => !!infoEj(e.ejercicio_id)?.unilateral
+  const conMancuernas = (e: any) => /mancuern/i.test(infoEj(e.ejercicio_id)?.equipamiento || '')
+  const modoLados = (e: any) => pref(e.ejercicio_id).lados ?? esUnilateral(e)
+  const modoMancuerna = (e: any) => !esAsistido(e) && (pref(e.ejercicio_id).mancuerna ?? (conMancuernas(e) && !esUnilateral(e)))
+  const cambiarPref = (e: any, p: PrefEjercicio) => { const n = { ...pref(e.ejercicio_id), ...p }; guardarPref(userId, e.ejercicio_id, n); setPrefs(x => ({ ...x, [e.ejercicio_id]: n })) }
+  // La marca a superar: la del historial más lo que ya marcó hoy (al retomar). Un ejercicio
+  // que hace por primera vez no tiene marca: esa sesión es la base, no un récord.
+  const mejoresRef = useRef<Map<number, Mejor> | null>(null)
+  if (!mejoresRef.current) {
+    const m = new Map<number, Mejor>(mejores.map(x => [x.ejercicio_id, { kg: x.kg, rm: x.rm }]))
+    const ejDeSerie = new Map<number, number>(pasos.flatMap(p => p.ej.series.map((r: any) => [r.id, p.ej.ejercicio_id] as [number, number])))
+    for (const r of reg.series) { const id = ejDeSerie.get(r.serie_plan_id); if (id !== undefined && m.has(id)) m.set(id, sumarAMejor(m.get(id), r.kg, r.reps, r.rir)) }
+    mejoresRef.current = m
+  }
+  const notaFija = (ejId: number) => reg.notas_ejercicio?.find(n => n.ejercicio_id === ejId)?.texto ?? ex.notas_fijas.find(n => n.ejercicio_id === ejId)?.texto ?? ''
+  const notaHoy = (seId: number) => reg.notas_sesion?.find(n => n.sesion_ejercicio_id === seId)?.texto ?? ex.notas_hoy.find(n => n.sesion_ejercicio_id === seId)?.texto ?? ''
+  const ponerNotaFija = (ejId: number, texto: string) => setReg(r => ({ ...r, notas_ejercicio: [...(r.notas_ejercicio ?? []).filter(n => n.ejercicio_id !== ejId), { ejercicio_id: ejId, texto }] }))
+  const ponerNotaHoy = (seId: number, texto: string) => setReg(r => ({ ...r, notas_sesion: [...(r.notas_sesion ?? []).filter(n => n.sesion_ejercicio_id !== seId), { sesion_ejercicio_id: seId, texto }] }))
+  async function volverAlOriginal(seId: number) {
+    try { await fitApi(`entreno/reemplazo?sesion_ejercicio_id=${seId}`, 'DELETE'); onRecargar?.() }
+    catch (e) { setError(navigator.onLine ? mensajeError(e) : 'Para volver al ejercicio original hace falta conexión.') }
+  }
 
   const sincronizar = useCallback(async (r: Registro) => {
     setEnvio('enviando')
@@ -138,7 +197,7 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
   useEffect(() => {
     if (descansoFin && restante === 0) {
       if (!document.hidden) pitido([660, 880, 1100], 220)
-      vibrar([300, 120, 300]); setDescansoFin(null)
+      vibrar([300, 120, 300]); setDescansoFin(null); setRecordDescanso(null)
     }
   }, [restante, descansoFin])
 
@@ -175,18 +234,41 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
   const borrador = (serie: any): Borrador => {
     const real = hechas.get(serie.id)
     if (borradores[serie.id]) return borradores[serie.id]
-    if (real) return { kg: String(real.kg), reps: String(real.reps), rir: real.rir === null ? '' : String(real.rir) }
-    const s = sugerencia(serie, ult); return { kg: String(s.kg), reps: String(s.reps), rir: serie.rir_obj == null ? '' : String(serie.rir_obj) }
+    if (real) {
+      const x = real.extra as ExtraSerie | undefined
+      return { kg: String(real.kg), reps: String(real.reps), rir: real.rir === null ? '' : String(real.rir),
+        izq: String(x?.lados?.izq ?? real.reps), der: String(x?.lados?.der ?? real.reps), sub: (x?.sub ?? []).map(t => ({ kg: String(t.kg), reps: String(t.reps) })) }
+    }
+    const s = sugerencia(serie, ult)
+    const lado = repsPorLado(serie.reps_obj) || s.reps
+    return { kg: String(s.kg), reps: String(s.reps), rir: serie.rir_obj == null ? '' : String(serie.rir_obj), izq: String(lado), der: String(lado), sub: [] }
   }
   function marcar(serie: any) {
     if (cuenta?.id === serie.id) setCuenta(null)
     if (hechas.has(serie.id)) { setReg(r => ({ ...r, fin: null, series: r.series.filter(s => s.serie_plan_id !== serie.id) })); return }
-    const b = borrador(serie), kg = Number(b.kg.replace(',', '.')), reps = Number(b.reps), rir = b.rir === '' ? null : Number(b.rir)
-    if (!(kg >= 0) || !Number.isInteger(reps) || reps < 0 || (rir !== null && !(rir >= 0 && rir <= 10))) { setError('Revisá kilos, repeticiones y RIR de la serie.'); return }
+    const b = borrador(serie), kg = Number(b.kg.replace(',', '.')), rir = b.rir === '' ? null : Number(b.rir)
+    const lados = modoLados(ej) ? { izq: Number(b.izq), der: Number(b.der) } : null
+    // En un unilateral la serie guarda el lado más flojo (el que se compara con el objetivo "10 por lado").
+    const reps = lados ? Math.min(lados.izq, lados.der) : Number(b.reps)
+    const sub = TIPOS_CON_SUB.has(serie.tipo) ? b.sub.filter(x => x.kg.trim() !== '' || x.reps.trim() !== '').map(x => ({ kg: Number(x.kg.replace(',', '.')), reps: Number(x.reps) })) : []
+    const repsOk = (n: number) => Number.isInteger(n) && n >= 0 && n <= 1000
+    if (!(kg >= 0 && kg <= 2000) || !repsOk(reps) || (lados && !(repsOk(lados.izq) && repsOk(lados.der))) || (rir !== null && !(rir >= 0 && rir <= 10))
+      || sub.some(x => !(x.kg >= 0 && x.kg <= 2000) || !repsOk(x.reps))) { setError('Revisá kilos, repeticiones y RIR de la serie.'); return }
     setError('')
-    setReg(r => ({ ...r, fin: null, series: [...r.series, { serie_plan_id: serie.id, kg, reps, rir, hecha_at: new Date().toISOString() }] }))
+    const mancuerna = modoMancuerna(ej)
+    const extra: ExtraSerie | undefined = lados || sub.length || mancuerna
+      ? { ...(lados ? { lados } : {}), ...(sub.length ? { sub } : {}), ...(mancuerna ? { mancuerna: true } : {}) } : undefined
+    setReg(r => ({ ...r, fin: null, series: [...r.series, { serie_plan_id: serie.id, kg, reps, rir, hecha_at: new Date().toISOString(), ...(extra ? { extra } : {}) }] }))
     vibrar(30)
-    setFestejoSerie({ id: serie.id, n: Date.now(), texto: kg * reps > 0 ? `+${formatoKg(kg * reps)} kg` : '¡Hecha!' })
+    // Récord en el momento. Los asistidos se miden por carga neta en el historial, acá no.
+    const previo = mejoresRef.current!.get(ej.ejercicio_id)
+    const rec = esAsistido(ej) || serie.tipo === 'aproximacion' ? null : recordEnVivo(kg, reps, rir, previo)
+    if (previo && !esAsistido(ej)) mejoresRef.current!.set(ej.ejercicio_id, sumarAMejor(previo, kg, reps, rir))
+    if (rec) { vibrar([60, 40, 60, 40, 140]); pitido([880, 1100, 1320], 150) }
+    const vol = volumenSerie(kg, reps, extra)
+    const textoRecord = rec ? (rec.tipo === 'kg' ? `🏆 Récord · ${formatoKg(rec.valor)} kg` : `🏆 Récord · 1RM estimado ${formatoKg(rec.valor)} kg`) : null
+    setRecordDescanso(textoRecord)
+    setFestejoSerie({ id: serie.id, n: Date.now(), record: !!rec, texto: textoRecord ?? (vol > 0 ? `+${formatoKg(vol)} kg` : '¡Hecha!') })
     const d = descansoAlMarcar(ej, new Set([...hechas.keys(), serie.id]), paso < pasos.length - 1)
     if (d) iniciarDescanso(d, d.tipo === 'ejercicio' ? pasos[paso + 1]?.ej.nombre : undefined)
   }
@@ -202,11 +284,28 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
     setDescansoFin(fin); setDescansoTotal(t => Math.max(1000, t + ms))
     avisarDescanso({ seg: Math.max(1, Math.ceil((fin - Date.now()) / 1000)), tipo: descansoTipo, siguiente: descansoTipo === 'ejercicio' ? pasos[paso + 1]?.ej.nombre : undefined })
   }
-  function saltarDescanso() { setDescansoFin(null); avisarDescanso(null) }
+  function saltarDescanso() { setDescansoFin(null); setRecordDescanso(null); avisarDescanso(null) }
   async function pedirAvisos() { await activarPush(); setPermiso(permisoAvisos()) }
   const ir = (n: number) => { setDir(n > paso ? 'adelante' : 'atras'); setPaso(n); setBloqueAbierto(sesion.bloques.indexOf(pasos[n].bloque)); vibrar(10); requestAnimationFrame(() => document.getElementById(`ejercicio-${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
   const ejHecho = ej.series.length > 0 && ej.series.every((x: any) => hechas.has(x.id))
-  const editar = (id: number, campo: keyof Borrador, valor: string, serie: any) => setBorradores(b => ({ ...b, [id]: { ...borrador(serie), [campo]: valor } }))
+  const editar = (id: number, campo: Exclude<keyof Borrador, 'sub'>, valor: string, serie: any) => setBorradores(b => ({ ...b, [id]: { ...borrador(serie), [campo]: valor } }))
+  const editarSub = (serie: any, k: number, campo: keyof Sub, valor: string) => setBorradores(b => { const actual = borrador(serie); return { ...b, [serie.id]: { ...actual, sub: actual.sub.map((x, i) => i === k ? { ...x, [campo]: valor } : x) } } })
+  const agregarSub = (serie: any) => setBorradores(b => {
+    const actual = borrador(serie), base = Number((actual.sub.at(-1)?.kg || actual.kg).replace(',', '.')) || 0
+    // En el drop set cada bajada arranca con ~20 % menos; en rest-pause y myo-reps, el mismo peso.
+    const kg = serie.tipo === 'drop' ? Math.max(0, Math.round(base * 0.8 / 2.5) * 2.5) : base
+    return { ...b, [serie.id]: { ...actual, sub: [...actual.sub, { kg: kg ? String(kg) : '', reps: '' }] } }
+  })
+  const quitarSub = (serie: any, k: number) => setBorradores(b => { const actual = borrador(serie); return { ...b, [serie.id]: { ...actual, sub: actual.sub.filter((_, i) => i !== k) } } })
+  // Peso de referencia para la calculadora (la próxima serie sin marcar) y la aproximación (la primera efectiva).
+  const pendiente = ej.series.find((x: any) => !hechas.has(x.id))
+  const kgDe = (x: any) => x ? Number(borrador(x).kg.replace(',', '.')) || 0 : 0
+  const kgReferencia = kgDe(pendiente ?? ej.series[ej.series.length - 1])
+  const efectiva = ej.series.find((x: any) => x.tipo === 'efectiva')
+  const ejEmpezado = ej.series.some((x: any) => hechas.has(x.id))
+  const cambio = ex.reemplazos.find(x => x.sesion_ejercicio_id === ej.id)
+  const previaNota = ex.notas_previas.find(n => n.ejercicio_id === ej.ejercicio_id)
+  const netaRef = esAsistido(ej) ? cargaNeta(kgReferencia, ex.peso) : null
 
   const etiquetaPaso = (i: number) => {
     const e = pasos[i].ej
@@ -224,17 +323,35 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
     {ejHecho && <p className="fit-ej-hecho" role="status">💪 Ejercicio completo</p>}
     {resumenBloque(bloque) && <div className="fit-bloque-timer"><p>⏱ {resumenBloque(bloque)}</p>{modoBloque(bloque) !== 'vueltas' && <button className="fx-boton fx-boton-lleno" disabled={!!cuenta || !!descansoFin} onClick={() => setTimer(bloque)}>▶ Abrir el timer</button>}</div>}
     <p className="fit-ultima">{textoUltimaVez(ult)}</p>
+    {cambio && <p className="fx-cambio" role="status">🔁 Lo cambiaste por máquina ocupada · el plan tenía <strong>{cambio.original}</strong></p>}
+    {modoBloque(bloque) === 'series' && <div className="fx-herramientas" role="group" aria-label="Herramientas del ejercicio">
+      {!esAsistido(ej) && !conMancuernas(ej) && <button type="button" className="fx-pildora" onClick={() => setDiscos(kgReferencia)}>🧮 Discos</button>}
+      {esUnilateral(ej) && <button type="button" className="fx-pildora" aria-pressed={modoLados(ej)} onClick={() => cambiarPref(ej, { lados: !modoLados(ej) })}>↔ Cada lado</button>}
+      {((conMancuernas(ej) && !esUnilateral(ej)) || pref(ej.ejercicio_id).mancuerna) && !esAsistido(ej) && <button type="button" className="fx-pildora" aria-pressed={modoMancuerna(ej)} title="El peso que cargás es el de cada mancuerna: el volumen cuenta las dos" onClick={() => cambiarPref(ej, { mancuerna: !modoMancuerna(ej) })}>Kg de cada mancuerna</button>}
+      {!ejEmpezado && (cambio
+        ? <button type="button" className="fx-pildora" onClick={() => void volverAlOriginal(ej.id)}>↩ Volver al original</button>
+        : <button type="button" className="fx-pildora" onClick={() => setCambiar(true)}>🔁 Máquina ocupada</button>)}
+    </div>}
     {ej.notas_profe && <p className="fit-prewrap fx-nota-profe">📝 {ej.notas_profe}</p>}
+    <NotasArriba key={`nota-${ej.ejercicio_id}`} fija={notaFija(ej.ejercicio_id)} previa={previaNota} onFija={t => ponerNotaFija(ej.ejercicio_id, t)} />
     {modoBloque(bloque) === 'series' && <p className="fx-objetivo">Objetivo del plan · descanso {mmss(Number(ej.descanso_seg) || 0)}{paso < pasos.length - 1 && ` · al terminar ${mmss(Number(ej.descanso_post_seg ?? ej.descanso_seg) || 0)}`}{ej.tempo && ` · tempo ${ej.tempo}`}</p>}
+    {modoBloque(bloque) === 'series' && !ejEmpezado && !esAsistido(ej) && !modoMancuerna(ej) && efectiva && !ej.series.some((x: any) => x.tipo === 'aproximacion')
+      && <Aproximacion kg={kgDe(efectiva)} barra={leerConfigDiscos(userId).barra} />}
     {error && <p role="alert" className="fit-error">{error}</p>}
 
     <div className="fx-tabla-series">
-      <div className="fx-tabla-cab" aria-hidden><span>SERIE</span><span>REPS</span><span>KG</span><span>RIR</span><span>✓</span></div>
+      <div className="fx-tabla-cab" aria-hidden><span>SERIE</span><span>{modoLados(ej) ? 'IZQ · DER' : 'REPS'}</span><span>{esAsistido(ej) ? 'AYUDA' : modoMancuerna(ej) ? 'KG C/U' : 'KG'}</span><span>RIR</span><span>✓</span></div>
       <ol className="fit-series-reg fx-series">{ej.series.map((serie: any, i: number) => { const b = borrador(serie), hecha = hechas.has(serie.id)
         return <li key={serie.id} className={hecha ? 'fit-serie-hecha' : ''} style={{ ['--i' as any]: i }}>
-          {festejoSerie?.id === serie.id && hecha && <span key={festejoSerie?.n} className="fit-burst" aria-hidden>{Array.from({ length: 10 }, (_, k) => <i key={k} style={{ ['--k' as any]: k }} />)}<b>{festejoSerie?.texto}</b></span>}
-          <span className="fx-serie-n"><strong>{i + 1}</strong>{serie.tipo !== 'efectiva' && <em>{serie.tipo}</em>}</span>
-          <label><span className="fx-sr">Repeticiones, serie {i + 1}</span><input type="number" inputMode="numeric" min={0} disabled={hecha || cuenta?.id === serie.id} value={b.reps} onChange={e => editar(serie.id, 'reps', e.target.value, serie)} /><small>{serie.reps_obj || 'Sin objetivo indicado'}</small></label>
+          {festejoSerie && festejoSerie.id === serie.id && hecha && <span key={festejoSerie.n} className={festejoSerie.record ? 'fit-burst fx-burst-record' : 'fit-burst'} aria-hidden>{Array.from({ length: 10 }, (_, k) => <i key={k} style={{ ['--k' as any]: k }} />)}<b>{festejoSerie.texto}</b></span>}
+          <span className="fx-serie-n"><strong>{i + 1}</strong>{serie.tipo !== 'efectiva' && <em>{ETIQUETA_SERIE[serie.tipo] ?? serie.tipo}</em>}</span>
+          {modoLados(ej)
+            ? <div className="fx-lados">
+              <label><span className="fx-sr">Repeticiones lado izquierdo, serie {i + 1}</span><input type="number" inputMode="numeric" min={0} disabled={hecha || cuenta?.id === serie.id} value={b.izq} onChange={e => editar(serie.id, 'izq', e.target.value, serie)} /></label>
+              <label><span className="fx-sr">Repeticiones lado derecho, serie {i + 1}</span><input type="number" inputMode="numeric" min={0} disabled={hecha || cuenta?.id === serie.id} value={b.der} onChange={e => editar(serie.id, 'der', e.target.value, serie)} /></label>
+              <small>{serie.reps_obj || 'por lado'}</small>
+            </div>
+            : <label><span className="fx-sr">Repeticiones, serie {i + 1}</span><input type="number" inputMode="numeric" min={0} disabled={hecha || cuenta?.id === serie.id} value={b.reps} onChange={e => editar(serie.id, 'reps', e.target.value, serie)} /><small>{serie.reps_obj || 'Sin objetivo indicado'}</small></label>}
           <label><span className="fx-sr">Kilos, serie {i + 1}</span><input type="text" inputMode="decimal" disabled={hecha || cuenta?.id === serie.id} value={b.kg} onChange={e => editar(serie.id, 'kg', e.target.value, serie)} /><small>{serie.kg_obj !== null ? `${formatoKg(Number(serie.kg_obj))} kg` : '—'}</small></label>
           <label><span className="fx-sr">RIR (repeticiones que te quedaban), serie {i + 1}</span><input type="number" inputMode="numeric" min={0} max={10} disabled={hecha || cuenta?.id === serie.id} value={b.rir} onChange={e => editar(serie.id, 'rir', e.target.value, serie)} />{/* Si el profe pidió RPE, la pista bajo este campo (que es RIR) mostraba "RPE 8" y el
               cliente escribía 8 donde iba ~2, corrompiendo el dato que lee el profe. Se traduce
@@ -252,9 +369,22 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
               setCuenta({ id: serie.id, fin: Date.now() + seg * 1000, total: seg, paso, datos: { ...b } })
             }}>{cuenta?.id === serie.id ? 'En curso' : 'Iniciar tiempo'}</button>
           </div>}
+          {TIPOS_CON_SUB.has(serie.tipo) && <div className="fx-serie-extra">
+            <span className="fx-serie-extra-titulo">{serie.tipo === 'drop' ? 'Bajadas' : 'Mini-series'}</span>
+            {b.sub.map((x, k) => <div key={k} className="fx-sub">
+              <label><span className="fx-sr">Kilos, {serie.tipo === 'drop' ? 'bajada' : 'mini-serie'} {k + 1}</span><input type="text" inputMode="decimal" placeholder="kg" disabled={hecha} value={x.kg} onChange={e => editarSub(serie, k, 'kg', e.target.value)} /></label>
+              <span aria-hidden>×</span>
+              <label><span className="fx-sr">Repeticiones, {serie.tipo === 'drop' ? 'bajada' : 'mini-serie'} {k + 1}</span><input type="number" inputMode="numeric" min={0} placeholder="reps" disabled={hecha} value={x.reps} onChange={e => editarSub(serie, k, 'reps', e.target.value)} /></label>
+              {!hecha && <button type="button" className="fx-icono-boton fx-sub-quitar" aria-label={`Quitar ${serie.tipo === 'drop' ? 'bajada' : 'mini-serie'} ${k + 1}`} onClick={() => quitarSub(serie, k)}>✕</button>}
+            </div>)}
+            {!hecha && b.sub.length < 6 && <button type="button" className="fx-contar" onClick={() => agregarSub(serie)}>+ {serie.tipo === 'drop' ? 'Bajada' : 'Mini-serie'}</button>}
+            {hecha && !b.sub.length && <small>Sin {serie.tipo === 'drop' ? 'bajadas' : 'mini-series'} registradas</small>}
+          </div>}
           {serie.pct_1rm ? <span className="fx-serie-zona"><ZonaChip pct={serie.pct_1rm} /></span> : null}
         </li> })}</ol>
     </div>
+    {esAsistido(ej) && <p className="fx-objetivo">Cargá los kilos de ayuda: menos ayuda es progreso.{netaRef !== null ? ` Con tu peso, ${formatoKg(kgReferencia)} kg de ayuda son ${formatoKg(netaRef)} kg reales.` : ' Si tu profe carga tu peso en Evaluaciones, vas a ver la carga real.'}</p>}
+    {modoBloque(bloque) === 'series' && <NotaHoy texto={notaHoy(ej.id)} onCambiar={t => ponerNotaHoy(ej.id, t)} />}
 
     {(ej.video_url || ej.objetivo || ej.descripcion) && <details className="fx-tecnica" open={!ult}>
       <summary>Ver técnica</summary>
@@ -266,6 +396,11 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
     </div>)
 
   return <section className="fit-entreno fx-entreno">
+    {ajustada ? <p role="status">Sesión ajustada por bienestar. Dejá al menos tres repeticiones en reserva en las series efectivas.</p>
+      : bajo && !reg.series.length && pasos.some(p => p.bloque.tipo === 'fuerza' && p.ej.series.some((s: any) => s.tipo === 'efectiva')) && <aside className="fit-card">
+        <h3>Tu check-in de hoy dio bajo</h3><p>Podés quitar una serie efectiva donde haya dos o más y dejar al menos tres repeticiones en reserva.</p>
+        <button type="button" onClick={() => setReg(r => ({ ...r, ajuste: 'Una serie efectiva menos donde había dos o más, con al menos tres repeticiones en reserva.' }))}>Ajustar esta sesión</button>
+      </aside>}
     <header className="fx-entreno-top">
       <button className="fx-icono-boton" onClick={onSalir} aria-label="Salir del entrenamiento (queda guardado)">←</button>
       <h1 className="fx-display">{sesion.titulo}</h1>
@@ -291,8 +426,11 @@ export default function EntrenoModo({ sesion, ultimas, userId, onSalir }: { sesi
         : <button className="fx-boton fx-boton-lleno" disabled={!!cuenta} onClick={() => { saltarDescanso(); setCierre({ rpe: null, min: String(duracionMin(reg.inicio_at)), comentario: '' }) }}>Finalizar</button>}
     </nav>
     {(cuenta || descansoFin) && <RelojSerie key={cuenta ? `serie-${cuenta.fin}` : `descanso-${descansoId}`} titulo={cuenta ? 'Serie en curso' : 'Descanso'} detalle={cuenta ? pasos[cuenta.paso].ej.nombre : descansoTipo === 'ejercicio' ? 'Prepará el próximo ejercicio' : 'Recuperá para la próxima serie'} segundos={cuenta ? restanteCuenta : restante} total={cuenta ? cuenta.total : descansoTotal / 1000} onCancelar={cuenta ? () => setCuenta(null) : saltarDescanso} onAjustar={cuenta ? undefined : sumarDescanso}>
+      {!cuenta && recordDescanso && <p className="fx-record-descanso" role="status">{recordDescanso}</p>}
       {cuenta ? <p>Al terminar, la serie se marca como hecha automáticamente.</p> : permiso === 'default' && <button onClick={() => void pedirAvisos()}>Activar avisos de descanso</button>}
     </RelojSerie>}
     {timer && <TimerBloque bloque={timer} onCerrar={() => setTimer(null)} />}
+    {discos !== null && <CalculadoraDiscos userId={userId} kgInicial={discos} onCerrar={() => setDiscos(null)} />}
+    {cambiar && <CambiarEjercicio sesionEjercicioId={ej.id} actual={ej.nombre} onCerrar={() => setCambiar(false)} onCambiado={() => { setCambiar(false); onRecargar?.() }} />}
   </section>
 }

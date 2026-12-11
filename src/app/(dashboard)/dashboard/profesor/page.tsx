@@ -335,6 +335,7 @@ function ExerciseLibrary({ exercises, onReload }: { exercises: any[], onReload: 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [assisted, setAssisted] = useState(false);
   const [variation, setVariation] = useState("");
   const [mediaType, setMediaType] = useState("NONE");
   const [mediaUrl, setMediaUrl] = useState("");
@@ -352,6 +353,7 @@ function ExerciseLibrary({ exercises, onReload }: { exercises: any[], onReload: 
     setEditingId(ex.id);
     setName(ex.name);
     setDescription(ex.description || "");
+    setAssisted(!!ex.assisted);
     setVariation(ex.variation || "");
     
     if (ex.media && ex.media[0] && ex.media[0].url) {
@@ -397,7 +399,7 @@ function ExerciseLibrary({ exercises, onReload }: { exercises: any[], onReload: 
 
   const cancelEdit = () => {
     setEditingId(null);
-    setName(""); setDescription(""); setVariation(""); 
+    setName(""); setDescription(""); setVariation(""); setAssisted(false); 
     setMediaUrl(""); setFile(null); setMediaType("NONE");
     setMediaUrl2(""); setFile2(null); setMediaType2("NONE"); setShowSecondMedia(false);
   };
@@ -510,7 +512,7 @@ function ExerciseLibrary({ exercises, onReload }: { exercises: any[], onReload: 
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, description, variation, media: mediaPayload }),
+        body: JSON.stringify({ name, description, variation, assisted, media: mediaPayload }),
       });
 
       if (!res.ok) {
@@ -535,6 +537,7 @@ function ExerciseLibrary({ exercises, onReload }: { exercises: any[], onReload: 
       <h2>Biblioteca de Ejercicios</h2>
       <form id="exercise-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '500px', marginBottom: '2rem' }}>
         <input placeholder="Nombre del Ejercicio" value={name} onChange={e => setName(e.target.value)} required style={{ padding: '0.75rem', backgroundColor: 'var(--surface-hover)', border: '1px solid var(--border)', borderRadius: '0.5rem', color: 'var(--foreground)' }} />
+        <label><input type="checkbox" checked={assisted} onChange={e => setAssisted(e.target.checked)} /> Ejercicio asistido con contrapeso</label>
         <input placeholder="Variación (Opcional, ej: Inclinado, Mancuernas)" value={variation} onChange={e => setVariation(e.target.value)} style={{ padding: '0.75rem', backgroundColor: 'var(--surface-hover)', border: '1px solid var(--border)', borderRadius: '0.5rem', color: 'var(--foreground)' }} />
         <textarea placeholder="Descripción / Notas (Opcional)" value={description} onChange={e => setDescription(e.target.value)} rows={3} style={{ padding: '0.75rem', backgroundColor: 'var(--surface-hover)', border: '1px solid var(--border)', borderRadius: '0.5rem', color: 'var(--foreground)' }} />
         

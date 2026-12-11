@@ -115,6 +115,8 @@ export function Checkin() {
   const hoy = todayLocal();
   const [estado, setEstado] = useState<'cargando' | 'oculto' | 'form' | 'hecho' | 'cerrado'>('cargando');
   const [r, setR] = useState<Respuestas>({});
+  const [historialCiclo, setHistorialCiclo] = useState<{ fecha: string; ciclo: string; puntaje: number }[]>([])
+  const [ciclo, setCiclo] = useState('');
   const [duele, setDuele] = useState<boolean | null>(null);
   const [dolores, setDolores] = useState<Dolor[]>([]);
   const [vista, setVista] = useState<Vista>('frente');
@@ -126,9 +128,11 @@ export function Checkin() {
 
   useEffect(() => {
     fitApi(`checkin?fecha=${hoy}`).then(d => {
+      setHistorialCiclo((d.checkins || []).filter((k: { ciclo?: string }) => !!k.ciclo))
       if (d.checkin) {
         const k = d.checkin;
         setR({ sueno: k.sueno, energia: k.energia, estres: k.estres, animo: k.animo });
+        setCiclo(k.ciclo || '');
         setDolores(k.dolores || []); setDuele((k.dolores || []).length > 0); setNota(k.nota || '');
         setResultado({ puntaje: k.puntaje, ...sugerencia(k.puntaje, k.dolores || []) }); setEstado('hecho');
       } else setEstado('cerrado');
@@ -152,12 +156,18 @@ export function Checkin() {
     if (!completo || guardando) return;
     setGuardando(true); setError('');
     try {
-      const d = await fitApi('checkin', 'POST', { fecha: hoy, ...r, nota, dolores: duele ? dolores : [] });
+      const d = await fitApi('checkin', 'POST', { fecha: hoy, ...r, nota, ciclo: ciclo || null, dolores: duele ? dolores : [] });
+      window.dispatchEvent(new Event('liftonic-checkin'));
       vibrar([10, 40, 10]);
+      setHistorialCiclo(prev => [...prev.filter(k => k.fecha !== hoy), ...(ciclo ? [{fecha:hoy,ciclo,puntaje:d.puntaje}] : [])])
       setResultado({ puntaje: d.puntaje, ...d.sugerencia }); setEstado('hecho'); setEditando(null);
     } catch (e) { setError(mensajeError(e)); } finally { setGuardando(false); }
   }
 
+  const cicloReciente = historialCiclo.length > 0 && <details className="ck-escala">
+    <summary>Mi ciclo y bienestar · últimos 30 días</summary>
+    <ul>{historialCiclo.map(k => <li key={k.fecha}>{k.fecha.split('-').reverse().join('/')} · {k.ciclo} · bienestar {k.puntaje}/100</li>)}</ul>
+  </details>
   if (estado === 'cargando' || estado === 'oculto') return null;
 
   if (estado === 'cerrado') {
@@ -179,7 +189,7 @@ export function Checkin() {
         <div className="ck-hecho-texto">
           <p className="fx-eyebrow">Readiness de hoy</p>
           <h3>{resultado.titulo}</h3>
-          <p>{resultado.texto}</p>
+          <p>{resultado.texto}</p>{cicloReciente}
           {zonas.length > 0 && <p className="fx-nota">Marcaste: {zonas.join(', ')}. Tu profe lo ve en tu ficha.</p>}
           <button type="button" className="ck-rehacer" onClick={() => setEstado('form')}>Cambiar respuestas</button>
         </div>
@@ -212,6 +222,11 @@ export function Checkin() {
           <button type="button" aria-pressed={duele === true} onClick={() => setDuele(true)}>Sí, marcarlo</button>
         </div>
       </fieldset>
+      <label>Ciclo menstrual (opcional, solo visible para vos)
+        <select value={ciclo} onChange={e => setCiclo(e.target.value)}>
+          <option value="">Sin registrar</option><option value="menstruación">Menstruación</option>
+          <option value="manchado">Manchado</option><option value="sin sangrado">Sin sangrado</option>
+        </select></label>
       {duele && (
         <div className="ck-cuerpo">
           <Bodychart vista={vista} onVista={setVista} modo="marcar" marcas={marcas} seleccion={editando} onZona={tocarZona} alto={380} />

@@ -31,6 +31,8 @@ export const ejercicioSchema = z.object({
   nombre: z.string().trim().min(2).max(200), grupo_muscular_principal: z.enum(MUSCULOS),
   grupos_secundarios: z.array(z.enum(MUSCULOS)).max(12).default([]), patron: z.enum(PATRONES).default('otro'),
   equipamiento: z.string().trim().max(100).default(''), unilateral: z.boolean().default(false),
+  // Dominadas o fondos con contrapeso: lo que se carga es la ayuda (src/lib/fit/seriesExtra.ts).
+  asistido: z.boolean().default(false),
   descripcion: z.string().max(5000).default(''), objetivo: z.string().trim().max(300).default(''), video_url: z.string().max(2000).default(''),
   video_tipo: z.enum(['LINK', 'UPLOAD']).default('LINK'),
 })

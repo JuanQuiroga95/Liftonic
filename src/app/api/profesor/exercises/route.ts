@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
+import { ensureFitSchema } from '@/lib/fit/schema';
 import { query } from '@/lib/db';
 
 export async function POST(request: Request) {
@@ -10,11 +11,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
     }
 
-    const { name, description, variation, media } = await request.json(); // media is array of { type: 'LINK' | 'UPLOAD', url: string }
+    await ensureFitSchema();
+    const { name, description, variation, media, assisted } = await request.json(); // media is array of { type: 'LINK' | 'UPLOAD', url: string }
 
     const exerciseRes = await query(
-      'INSERT INTO exercises (name, description, variation) VALUES ($1, $2, $3) ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description, variation = EXCLUDED.variation RETURNING id',
-      [name, description || null, variation || null]
+      'INSERT INTO exercises (name, description, variation, assisted) VALUES ($1, $2, $3, COALESCE($4,false)) ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description, variation = EXCLUDED.variation, assisted = COALESCE($4,exercises.assisted) RETURNING id',
+      [name, description || null, variation || null, typeof assisted === 'boolean' ? assisted : null]
     );
     const exerciseId = exerciseRes.rows[0].id;
 
@@ -36,8 +38,9 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
+    await ensureFitSchema();
     const result = await query(`
-      SELECT e.id, e.name, e.description, e.variation, 
+      SELECT e.id, e.name, e.description, e.variation, e.assisted, 
         json_agg(json_build_object('id', em.id, 'type', em.type, 'url', em.url)) as media
       FROM exercises e
       LEFT JOIN exercise_media em ON e.id = em.exercise_id

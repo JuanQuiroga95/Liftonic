@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { fechaSchema, idSchema } from '@/lib/fitness/validacion'
 import { z } from 'zod'
 import { avisarCambios } from '@/lib/fitness/historial'
+import { leerExtras } from '@/lib/fitness/registroExtras'
 
 export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
@@ -23,7 +24,11 @@ export async function GET(req: NextRequest) {
       const [r] = await sql`SELECT COUNT(*)::int AS n FROM fit_sesion_rutina a JOIN fit_sesion_rutina b ON b.rutina_id=a.rutina_id AND b.sesion_id<>a.sesion_id
         JOIN fit_sesiones x ON x.id=b.sesion_id WHERE a.sesion_id=${id} AND x.fecha>${rows[0].fecha}::date AND x.estado='planificada' AND x.inicio_at IS NULL`
         .catch(e => { if (faltaMigracionFit(e)) return [{ n: 0 }]; throw e })
-      return NextResponse.json({ sesion: { ...rows[0], rutina_siguientes: r.n } })
+      // Lo que registró el alumno además de kg × reps: cambios de ejercicio, notas del día y ajuste.
+      // Solo en sesiones empezadas: en una planificada no hay nada que mostrar.
+      const ids = (rows[0].bloques as any[]).flatMap(b => b.ejercicios.map((e: any) => e.ejercicio_id))
+      const extras = rows[0].inicio_at || rows[0].estado === 'hecha' ? await leerExtras(sql, rows[0].cliente_id, id, ids) : null
+      return NextResponse.json({ sesion: { ...rows[0], rutina_siguientes: r.n, extras } })
     }
     const c = q.get('cliente_id') || s.rol === 'cliente_fit' ? await clienteAutorizado(s, q.get('cliente_id')) : null
     const desde = fechaSchema.parse(q.get('desde')), hasta = fechaSchema.parse(q.get('hasta'))

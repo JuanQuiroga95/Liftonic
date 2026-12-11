@@ -3,23 +3,37 @@ import { sendPushToUser, wasAlreadySent, markAsSent } from '@/lib/fitness/push'
 import { getTodayInTZ } from '@/lib/timezones'
 import { records, medallas, textoRecord, type SesionHist, type SerieHist } from './logros'
 import { avisoProfe, variante, PREFS_FIT_DEFECTO, type PrefsFit } from './avisos'
+import { normalizarSerie } from './seriesExtra'
+import { faltaMigracionFit } from './db'
 
 type Sql = ReturnType<typeof getDb>
 
 /** Todo lo entrenado por un cliente: alcanza para logros, récords y carga (un cliente, no un plantel). */
 export async function historialCliente(sql: Sql, clienteId: number): Promise<{ sesiones: SesionHist[]; series: SerieHist[]; rpes: any[] }> {
-  const [sesiones, series, rpes] = await Promise.all([
-    sql`SELECT id,fecha::text AS fecha,estado,titulo,rpe_sesion::float AS rpe_sesion,duracion_real_min::float AS duracion_real_min
-      FROM fit_sesiones WHERE cliente_id=${clienteId} ORDER BY fecha,id`,
-    sql`SELECT s.id AS sesion_id,s.fecha::text AS fecha,e.ejercicio_id,x.nombre AS ejercicio,x.grupo_muscular_principal AS grupo,
+  // Lados, sub-series y asistidos (src/lib/fit/seriesExtra.ts) llegaron después: si la
+  // migración todavía no corrió, se lee como antes y todo vale kg × reps.
+  const seriesConExtra = () => sql`SELECT s.id AS sesion_id,s.fecha::text AS fecha,e.ejercicio_id,x.nombre AS ejercicio,x.grupo_muscular_principal AS grupo,
+        x.grupos_secundarios AS secundarios,p.tipo,r.kg::float AS kg,r.reps,r.rir::float AS rir,r.extra,x.asistido
+      FROM fit_series_real r JOIN fit_series_plan p ON p.id=r.serie_plan_id JOIN fit_sesion_ejercicios e ON e.id=p.sesion_ejercicio_id
+      JOIN fit_sesion_bloques b ON b.id=e.bloque_id JOIN fit_sesiones s ON s.id=b.sesion_id JOIN fit_ejercicios x ON x.id=e.ejercicio_id
+      WHERE s.cliente_id=${clienteId} ORDER BY s.fecha,s.id,p.n`
+  const seriesBase = () => sql`SELECT s.id AS sesion_id,s.fecha::text AS fecha,e.ejercicio_id,x.nombre AS ejercicio,x.grupo_muscular_principal AS grupo,
         x.grupos_secundarios AS secundarios,p.tipo,r.kg::float AS kg,r.reps,r.rir::float AS rir
       FROM fit_series_real r JOIN fit_series_plan p ON p.id=r.serie_plan_id JOIN fit_sesion_ejercicios e ON e.id=p.sesion_ejercicio_id
       JOIN fit_sesion_bloques b ON b.id=e.bloque_id JOIN fit_sesiones s ON s.id=b.sesion_id JOIN fit_ejercicios x ON x.id=e.ejercicio_id
-      WHERE s.cliente_id=${clienteId} ORDER BY s.fecha,s.id,p.n`,
+      WHERE s.cliente_id=${clienteId} ORDER BY s.fecha,s.id,p.n`
+  const [sesiones, crudas, rpes, peso] = await Promise.all([
+    sql`SELECT s.id,s.fecha::text AS fecha,s.estado,s.titulo,s.rpe_sesion::float AS rpe_sesion,duracion_real_min::float AS duracion_real_min
+      FROM fit_sesiones s JOIN fit_clientes c ON c.id=s.cliente_id WHERE s.cliente_id=${clienteId} AND (s.estado='hecha' OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(to_jsonb(c)->'pausas') p WHERE s.fecha BETWEEN (p->>'desde')::date AND (p->>'hasta')::date)) ORDER BY s.fecha,s.id`,
+    seriesConExtra().catch(e => { if (faltaMigracionFit(e)) return seriesBase(); throw e }),
     sql`SELECT s.id AS sesion_id,s.fecha::text AS fecha,e.ejercicio_id,x.nombre AS ejercicio,r.rpe::float AS rpe
       FROM fit_ejercicio_rpe r JOIN fit_sesion_ejercicios e ON e.id=r.sesion_ejercicio_id JOIN fit_sesion_bloques b ON b.id=e.bloque_id
       JOIN fit_sesiones s ON s.id=b.sesion_id JOIN fit_ejercicios x ON x.id=e.ejercicio_id WHERE s.cliente_id=${clienteId}`,
+    // El peso más reciente: hace falta para la carga neta de los asistidos.
+    sql`SELECT peso_kg::float AS peso FROM fit_evaluaciones WHERE cliente_id=${clienteId} AND peso_kg IS NOT NULL ORDER BY fecha DESC,id DESC LIMIT 1`,
   ])
+  const pesoCorporal = peso[0]?.peso ?? null
+  const series: any[] = crudas.map(r => normalizarSerie(r as any, pesoCorporal))
   const old = await sql`SELECT w.id,w.performed_on::text AS fecha,w.day_name,w.exercises
     FROM workout_logs w JOIN usuarios u ON u.liftonic_id=w.student_id JOIN fit_clientes c ON c.usuario_id=u.id
     WHERE c.id=${clienteId} AND w.source_session_id IS NULL ORDER BY w.performed_on,w.id`;
@@ -32,11 +46,12 @@ export async function historialCliente(sql: Sql, clienteId: number): Promise<{ s
       if (!ex) continue;
       for(const set of e.sets || []) {
         if (!set.done || set.weight==null || !/^\d+$/.test(String(set.reps))) continue;
-        series.push({sesion_id:id,fecha:log.fecha,ejercicio_id:ex.id,ejercicio:ex.nombre,grupo:ex.grupo_muscular_principal,secundarios:ex.grupos_secundarios,tipo:set.type||'efectiva',kg:Number(set.weight),reps:Number(set.reps),rir:set.rir??null});
+        series.push(normalizarSerie({extra:set.extra,asistido:!!e.assisted,sesion_id:id,fecha:log.fecha,ejercicio_id:ex.id,ejercicio:ex.nombre,grupo:ex.grupo_muscular_principal,secundarios:ex.grupos_secundarios,tipo:set.type||'efectiva',kg:Number(set.weight),reps:Number(set.reps),rir:set.rir??null}, e.pesoCorporal ?? pesoCorporal));
         if(set.rpe!=null) rpes.push({sesion_id:id,fecha:log.fecha,ejercicio_id:ex.id,ejercicio:ex.nombre,rpe:Number(set.rpe)});
       }
     }
   }
+  series.sort((a,b)=>a.fecha.localeCompare(b.fecha) || a.sesion_id-b.sesion_id);
   return { sesiones: sesiones as SesionHist[], series: series as SerieHist[], rpes: rpes as any[] }
 }
 
@@ -54,6 +69,8 @@ export async function avisarCierre(clienteId: number, sesionId: number): Promise
   try {
     const [c] = await sql`SELECT c.usuario_id,c.profe_id,c.gym_id,u.nombre FROM fit_clientes c JOIN usuarios u ON u.id=c.usuario_id WHERE c.id=${clienteId}`
     const [s] = await sql`SELECT titulo,rpe_sesion::float AS rpe,comentario_cliente FROM fit_sesiones WHERE id=${sesionId}`
+    const [ajuste] = await sql`SELECT motivo FROM fit_sesion_ajustes WHERE sesion_id=${sesionId} AND cliente_id=${clienteId}`
+      .catch(e => { if (faltaMigracionFit(e)) return []; throw e })
     const h = await historialCliente(sql, clienteId)
     const hoy = h.sesiones.find(x => x.id === sesionId)?.fecha || new Date().toISOString().slice(0, 10)
     const nuevosRecords = records(h.series).filter(r => r.sesion_id === sesionId).map(textoRecord)
@@ -72,7 +89,7 @@ export async function avisarCierre(clienteId: number, sesionId: number): Promise
       })
     }
     const profe = await prefsFit(sql, c.profe_id)
-    if (profe.push) await sendPushToUser(sql, c.profe_id, { ...avisoProfe({ cliente: c.nombre, titulo: s.titulo, rpe: s.rpe, comentario: s.comentario_cliente }), tag: `fit-cierre-${sesionId}` })
+    if (profe.push) await sendPushToUser(sql, c.profe_id, { ...avisoProfe({ cliente: c.nombre, titulo: s.titulo, rpe: s.rpe, comentario: [ajuste?.motivo, s.comentario_cliente].filter(Boolean).join(' · ') }), tag: `fit-cierre-${sesionId}` })
     return { records: nuevosRecords, medallas: nuevas }
   } catch (e) {
     console.error('[fit] avisos de cierre', e)

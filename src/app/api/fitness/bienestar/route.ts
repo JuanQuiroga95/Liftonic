@@ -41,12 +41,13 @@ export async function GET(req: NextRequest) {
     const hasta = fechaSchema.parse(q.get('fecha') || q.get('hoy'))
     const dias = s.rol === 'profe_fit' ? 90 : 30
     const [checkins, dolores] = await Promise.all([
-      sql(`SELECT ${COLS_CHECKIN} FROM fit_checkins WHERE cliente_id=$1 AND fecha BETWEEN $2::date AND $3::date ORDER BY fecha`, [c.id, addDays(hasta, -dias + 1), hasta]),
+      sql(`SELECT ${COLS_CHECKIN}${s.rol === 'cliente_fit' ? ", to_jsonb(fit_checkins)->>'ciclo' AS ciclo, to_jsonb(fit_checkins) ? 'ciclo' AS admite_ciclo" : ''} FROM fit_checkins WHERE cliente_id=$1 AND fecha BETWEEN $2::date AND $3::date ORDER BY fecha`, [c.id, addDays(hasta, -dias + 1), hasta]),
       sql(`SELECT ${COLS_DOLOR} FROM fit_dolores WHERE cliente_id=$1 AND fecha BETWEEN $2::date AND $3::date ORDER BY fecha`, [c.id, addDays(hasta, -119), hasta]),
     ]) as any[][]
     const delDia = checkins.find(k => k.fecha === hasta) || null
     return NextResponse.json({
       disponible: true,
+      admite_ciclo: s.rol === 'cliente_fit' && (delDia?.admite_ciclo ?? (await sql`SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='fit_checkins' AND column_name='ciclo') AS ok`)[0].ok),
       checkin: delDia && { ...delDia, dolores: dolores.filter(d => d.fecha === hasta) },
       checkins, dolores, alertas: alertasDolor(dolores, hasta),
     })
@@ -71,6 +72,7 @@ export async function POST(req: NextRequest) {
           SELECT id,${d.fecha}::date,${d.sueno},${d.energia},${d.estres},${d.animo},${puntaje},${d.nota},profe_id,gym_id FROM fit_clientes WHERE id=${c.id}
           ON CONFLICT (cliente_id,fecha) DO UPDATE SET sueno=EXCLUDED.sueno,energia=EXCLUDED.energia,estres=EXCLUDED.estres,
             animo=EXCLUDED.animo,puntaje=EXCLUDED.puntaje,nota=EXCLUDED.nota,created_at=NOW()`,
+      ...(d.ciclo !== undefined ? [sql`UPDATE fit_checkins SET ciclo=${d.ciclo} WHERE cliente_id=${c.id} AND fecha=${d.fecha}::date`] : []),
       sql`DELETE FROM fit_dolores WHERE cliente_id=${c.id} AND fecha=${d.fecha}::date`,
       ...d.dolores.map(x => sql`INSERT INTO fit_dolores(cliente_id,fecha,vista,zona,lado,intensidad,tipo)
           VALUES(${c.id},${d.fecha}::date,${x.vista},${x.zona},${x.lado},${x.intensidad},${x.tipo})`),

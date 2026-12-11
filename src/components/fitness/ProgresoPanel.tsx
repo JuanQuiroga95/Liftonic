@@ -7,7 +7,10 @@ import { fitApi, mensajeError } from './api'
 import EvaluacionesFit from './EvaluacionesFit'
 import { BarrasSemana, TarjetaRango } from './Rango'
 
-type Progreso = { racha: number; rachaMaxima: number; diasTotal: number; diasMes: number; adherencia: number | null; kgTotal: number; kgSemana: number; equivalencia: string | null; records: RecordEvento[]; medallas: Medalla[]; xp?: number; semana: { dias: number; kg: number; records: number; porDia?: number[] } }
+import ImportarHistorial from './ImportarHistorial'
+import MapaMuscular from './MapaMuscular'
+
+type Progreso = { grupos?: Record<string, number>; racha: number; rachaMaxima: number; diasTotal: number; diasMes: number; adherencia: number | null; kgTotal: number; kgSemana: number; equivalencia: string | null; records: RecordEvento[]; medallas: Medalla[]; xp?: number; semana: { dias: number; kg: number; records: number; porDia?: number[] } }
 const fechaCorta = (f: string) => parseLocalDate(f).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
 
 // Imagen 1080×1920 (formato historia) dibujada en canvas: no depende de ningún servicio externo.
@@ -32,10 +35,12 @@ async function tarjetaSemana(p: Progreso, nombre?: string): Promise<Blob> {
 }
 
 export default function ProgresoPanel({ clienteId, nombre }: { clienteId?: number; nombre?: string }) {
+  const [revision, setRevision] = useState(0)
+  const importar = <ImportarHistorial clienteId={clienteId} onImportar={() => setRevision(n => n+1)} />
   const [p, setP] = useState<Progreso | null>(null)
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
-  useEffect(() => { fitApi(`progreso?hoy=${todayLocal()}${clienteId ? `&cliente_id=${clienteId}` : ''}`).then(setP).catch(e => setError(mensajeError(e))) }, [clienteId])
+  useEffect(() => { fitApi(`progreso?hoy=${todayLocal()}${clienteId ? `&cliente_id=${clienteId}` : ''}`).then(setP).catch(e => setError(mensajeError(e))) }, [clienteId, revision])
   async function compartir() {
     if (!p) return
     try {
@@ -48,7 +53,7 @@ export default function ProgresoPanel({ clienteId, nombre }: { clienteId?: numbe
   }
   if (error) return <p role="alert" className="fit-error">{error}</p>
   if (!p) return <p>Cargando progreso…</p>
-  if (!p.diasTotal) return <section className="fit-card fit-empty"><p className="fit-symbol">📈</p><h2>Tu progreso arranca con la primera sesión</h2><p>Cuando termines un entrenamiento vas a ver acá tu racha, tus kilos y tus récords.</p>{!clienteId && <EvaluacionesFit />}</section>
+  if (!p.diasTotal) return <section className="fit-card fit-empty"><p className="fit-symbol">📈</p><h2>Tu progreso arranca con la primera sesión</h2><p>Cuando termines un entrenamiento vas a ver acá tu racha, tus kilos y tus récords.</p>{importar}{!clienteId && <EvaluacionesFit />}</section>
   return <section className="fit-progreso">
     {/* El rango y la semana arriba de todo: es lo primero que se mira. */}
     {p.xp !== undefined && <TarjetaRango xp={p.xp} />}
@@ -60,6 +65,10 @@ export default function ProgresoPanel({ clienteId, nombre }: { clienteId?: numbe
       <article className="fit-card fit-stat"><span>{formatoKg(p.kgTotal)} kg</span><small>volumen acumulado (peso × reps) · {formatoKg(p.kgSemana)} esta semana</small></article>
     </div>
     {!clienteId && <div className="fit-actions"><button className="fit-primary" onClick={compartir}>📸 Compartir mi semana</button>{aviso && <span role="status">{aviso}</span>}</div>}
+    {p.grupos && Object.keys(p.grupos).length > 0 && <section className="fit-card"><h2>Rangos por grupo muscular</h2>
+      <p>Cada serie de trabajo registrada suma 5 XP al grupo principal del ejercicio.</p>
+      <MapaMuscular rangos volumen={new Map(Object.entries(p.grupos).map(([m, series]) => [m, { series, secundarias: 0, ejercicios: [] }]))} /></section>}
+    {importar}
     <h2>Medallas</h2>
     {p.medallas.length ? <ul className="fit-medallas">{p.medallas.map(m => <li key={m.codigo} className="fit-card"><span aria-hidden>🥇</span><strong>{m.titulo}</strong><small>{fechaCorta(m.fecha)}</small></li>)}</ul> : <p>La primera llega con tu primera sesión completa.</p>}
     <h2>Marcas personales (PRs)</h2>

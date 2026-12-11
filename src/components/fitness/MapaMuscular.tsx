@@ -1,5 +1,6 @@
 'use client'
 import { useId, useState } from 'react'
+import { rangoDe, XP } from '@/lib/fitness/rangos'
 import { IMAGEN_CUERPO } from '@/lib/fitness/bienestar'
 import { ESTADOS, ZONAS, REGIONES, estadoMusculo, grupoDeZona, UMBRALES, type Estado, type Zona, type VolumenMusculo, type Vista } from '@/lib/fitness/mapaMuscular'
 
@@ -18,15 +19,16 @@ const VISTAS: { vista: Vista; x0: number; titulo: string }[] = [
 // El cuerpo ocupa de y≈20 a y≈1000; se recorta el aire de arriba y de abajo.
 const Y0 = 14, ALTO = 990
 
-export default function MapaMuscular({ volumen, escala = 'sesion', seleccion, onMusculo }: {
+export default function MapaMuscular({ volumen, escala = 'sesion', seleccion, onMusculo, rangos = false }: {
   volumen: Map<string, VolumenMusculo>; escala?: keyof typeof UMBRALES
-  seleccion?: string | null; onMusculo?: (m: Zona) => void
+  rangos?: boolean; seleccion?: string | null; onMusculo?: (m: Zona) => void
 }) {
   const uid = useId().replace(/:/g, '')
   const [encima, setEncima] = useState<{ zona: Zona; nombre: string } | null>(null)
   const estado = (m: string): Estado | null => estadoMusculo(volumen.get(m)?.series ?? 0, escala)
   const detalle = (m: string, nombre = m) => {
     const v = volumen.get(m), e = estado(m)
+    if (rangos) return v?.series ? `${nombre} · ${rangoDe(v.series * XP.serie).titulo} · ${v.series} series` : `${nombre} · Sin series registradas`
     const sec = v?.secundarias ? ` · ${v.secundarias} como secundario` : ''
     return e ? `${nombre}: ${v!.series} ${v!.series === 1 ? 'serie' : 'series'} · ${ESTADOS[e].etiqueta}${sec}` : `${nombre}: sin trabajo directo${sec}`
   }
@@ -41,10 +43,11 @@ export default function MapaMuscular({ volumen, escala = 'sesion', seleccion, on
           <image href={IMAGEN_CUERPO} x={0} y={0} width={1024} height={1024} preserveAspectRatio="none" />
           {REGIONES.filter(r => r.vista === vista).map((r, i) => {
             const e = estado(r.musculo), sel = seleccion === r.musculo || (seleccion === 'Espalda' && grupoDeZona(r.musculo) === 'Espalda'), luz = encima?.zona === r.musculo, nombre = r.nombre ?? r.musculo
+            const color = rangos ? rangoDe((volumen.get(r.musculo)?.series || 0) * XP.serie).rango.color : e && ESTADOS[e].color
             return <g key={i}>
               {e && <>
-                <path d={r.d} fill={ESTADOS[e].color} opacity={0.92} filter={`url(#mm-borde-${uid})`} style={{ mixBlendMode: 'color' }} pointerEvents="none" />
-                <path d={r.d} fill={ESTADOS[e].color} opacity={0.2} filter={`url(#mm-borde-${uid})`} pointerEvents="none" />
+                <path d={r.d} fill={color || 'transparent'} opacity={0.92} filter={`url(#mm-borde-${uid})`} style={{ mixBlendMode: 'color' }} pointerEvents="none" />
+                <path d={r.d} fill={color || 'transparent'} opacity={0.2} filter={`url(#mm-borde-${uid})`} pointerEvents="none" />
               </>}
               <path d={r.d} className={`mm-zona${onMusculo ? ' mm-tocable' : ''}`}
                 fill={luz || sel ? 'rgba(255,255,255,.14)' : 'transparent'}
@@ -64,21 +67,21 @@ export default function MapaMuscular({ volumen, escala = 'sesion', seleccion, on
       {encima && <p className="mm-flotante" role="status">{detalle(encima.zona, encima.nombre)}</p>}
     </div>
 
-    <ul className="mm-leyenda" aria-label="Referencias">
+    {!rangos && <ul className="mm-leyenda" aria-label="Referencias">
       <li><i style={{ background: ESTADOS.optimo.color }} />Óptimo · {u.minimo}–{u.maximo} series</li>
       <li><i style={{ background: ESTADOS.insuficiente.color }} />Insuficiente · menos de {u.minimo}</li>
       <li><i style={{ background: ESTADOS.excesivo.color }} />Excesivo · más de {u.maximo}</li>
       <li><i className="mm-vacio" />Sin trabajo planificado</li>
-    </ul>
+    </ul>}
 
     {trabajados.length > 0 && <ul className="mm-lista">
       {trabajados.map(m => {
         const v = volumen.get(m)!, e = estado(m)
         return <li key={m}>
           <button type="button" aria-pressed={seleccion === m} disabled={!onMusculo} onClick={() => onMusculo?.(m)} title={v.ejercicios.join(' · ') || undefined}>
-            <i style={{ background: e ? ESTADOS[e].color : 'transparent' }} className={e ? undefined : 'mm-vacio'} />
+            <i style={{ background: rangos ? rangoDe(v.series * XP.serie).rango.color : e ? ESTADOS[e].color : 'transparent' }} className={e ? undefined : 'mm-vacio'} />
             <span>{m}</span>
-            <b>{v.series || '—'}</b>
+            <b>{rangos ? rangoDe(v.series * XP.serie).titulo : v.series || '—'}</b>
             {v.secundarias > 0 && <small>+{v.secundarias} sec.</small>}
           </button>
         </li>

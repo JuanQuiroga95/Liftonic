@@ -13,6 +13,8 @@ import { Checkin } from '@/components/fit/Bienestar';
 import { Chat, useUnread } from '@/components/fit/Seguimiento';
 import { CalendarioFit, HistorialEntrenos, WorkoutDetail, cargasPrevias, CargaPreviaTag, etiquetaCarga, type WorkoutLog, type LegacyDay } from '@/components/fit/Entrenos';
 import { NutricionAlumno } from '@/components/fit/Nutricion';
+import { CalculadoraDiscos, Aproximacion, leerConfigDiscos } from '@/components/fitness/EntrenoExtras';
+import { ETIQUETA_SERIE, TIPOS_CON_SUB, type ExtraSerie } from '@/lib/fitness/seriesExtra';
 import { todayLocal, fechaCorta } from '@/components/fit/api';
 import dynamic from 'next/dynamic';
 
@@ -263,12 +265,37 @@ export default function AlumnoDashboard() {
 }
 
 function RoutineViewer() {
-  const [routine, setRoutine] = useState<any>(null);
+  const [base, setRoutine] = useState<any>(null);
   const [activeWeekIndex, setActiveWeekIndex] = useState(0);
   const [expandedExercises, setExpandedExercises] = useState<Record<string, boolean>>({});
   const [infoModal, setInfoModal] = useState<any>(null);
 
   // Gamification States
+  type SetDraft = { reps?: number; tipo?: string; extra?: ExtraSerie }
+  type EjDraft = { reemplazo?: string; fija?: string; nota?: string }
+  type Draft = { series: Record<string, SetDraft>; ejercicios: Record<string, EjDraft>; ajustes: Record<string, boolean> }
+  const empty: Draft = { series:{}, ejercicios:{}, ajustes:{} }
+  const [draft, setDraft] = useState<Draft>(empty)
+  const [bajo, setBajo] = useState(false)
+  const [discos, setDiscos] = useState<number | null>(null)
+  const [restRecord, setRestRecord] = useState('')
+  const draftKey = (id: number) => `lf-entreno:${id}:${todayLocal()}`
+  const editar = (next: Draft) => {
+    setDraft(next)
+    try { localStorage.setItem(draftKey(base.userId),JSON.stringify(next)) } catch {}
+  }
+  const editSet = (id: string, patch: SetDraft) => editar({...draft,series:{...draft.series,[id]:{...draft.series[id],...patch}}})
+  const editEj = (id: string, patch: EjDraft) => editar({...draft,ejercicios:{...draft.ejercicios,[id]:{...draft.ejercicios[id],...patch}}})
+  const rutinaDia = (day: any) => ({...day, exercises: day.exercises.map((ej: any) => {
+    const cambio = draft.ejercicios[ej.id]?.reemplazo
+    const meta = base.catalogo?.find((m:any) => m.id === (cambio || ej.exercise_id))
+    const sets = ej.sets || []
+    const efectivas = sets.filter((s:any) => !['warmup','aproximacion'].includes(String(s.type).toLowerCase()))
+    const quitar = draft.ajustes[day.id] && efectivas.length > 1 ? efectivas.at(-1).id : null
+    return {...ej, original_name:ej.exercise_name, exercise_name:meta?.name || ej.exercise_name, meta,
+      sets:sets.filter((s:any) => s.id !== quitar).map((s:any) => ({...s, rpe:draft.ajustes[day.id] ? Math.min(Number(s.rpe)||7,7) : s.rpe}))}
+  })})
+  const routine = base?.weeks ? {...base,weeks:base.weeks.map((w:any) => ({...w,days:w.days.map(rutinaDia)}))} : base
   const [completedSets, setCompletedSets] = useState<Record<string, boolean>>({});
   const [setWeights, setSetWeights] = useState<Record<string, number>>({});
   const [setRpes, setSetRpes] = useState<Record<string, string>>({});
@@ -308,6 +335,7 @@ function RoutineViewer() {
     }
 
     fetch('/api/alumno/routine').then(r => r.json()).then(data => {
+      try { if (data?.userId) setDraft(JSON.parse(localStorage.getItem(draftKey(data.userId)) || 'null') || empty) } catch {}
       setRoutine(data);
       if (data && data.weeks) {
         // Find the first week that has at least one day NOT saved
@@ -321,6 +349,12 @@ function RoutineViewer() {
   }, []);
 
   // --- Temporizador de descanso ---
+  useEffect(() => {
+    let vigente = true;
+    const leer = () => fetch(`/api/fit/checkin?fecha=${todayLocal()}`).then(r=>r.json()).then(d=>{ if (vigente) setBajo(d.checkin != null && d.checkin.puntaje < 50) }).catch(()=>{});
+    void leer(); window.addEventListener('liftonic-checkin',leer);
+    return () => { vigente=false; window.removeEventListener('liftonic-checkin',leer) };
+  }, []);
   const [restTimer, setRestTimer] = useState<RestTimerState | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const warnedRef = useRef(false);
@@ -476,6 +510,7 @@ function RoutineViewer() {
 
   const startManualRest = (ex: any) => {
     const seconds = getRest(ex, 'between') || 90;
+    setRestRecord('');
     saveRestTimer({ endsAt: Date.now() + seconds * 1000, total: seconds * 1000, label: `Descanso · ${ex.exercise_name}` });
     ensurePushSubscription();
   };
@@ -495,6 +530,7 @@ function RoutineViewer() {
       ? `Próxima: serie ${sets.findIndex((s: any) => s.id === remaining[0].id) + 1} de ${ex.exercise_name}`
       : `Próximo ejercicio: ${nextEx.exercise_name}`;
 
+    setRestRecord('');
     saveRestTimer({ endsAt: Date.now() + seconds * 1000, total: seconds * 1000, label });
     ensurePushSubscription();
   };
@@ -510,11 +546,18 @@ function RoutineViewer() {
       startRestFor(ex, day, set);
       const currentWeight = getSetWeight(set);
       const exMetrics = metrics.find(m => m.exercise === ex.exercise_name);
-      const prevMax = exMetrics?.pr || set.weight; 
+      const prevWeights = history.flatMap(h => h.exercises.filter(e => e.name === ex.exercise_name).flatMap(e =>
+        (e.sets || []).filter(s => s.done && s.weight != null && (!e.assisted || e.pesoCorporal != null))
+          .map(s => e.assisted ? Math.max(0,e.pesoCorporal! - Number(s.weight)) : Number(s.weight))));
+      const deHoy = ex.sets.filter((s:any)=>s.id!==set.id && completedSets[s.id]).map((s:any)=>getSetWeight(s));
+      const net = (w:number) => ex.meta?.assisted ? Math.max(0,(routine.peso || 0)-w) : w;
+      const prevMax = prevWeights.length ? Math.max(...prevWeights,...deHoy.map(net)) : ex.meta?.assisted ? Infinity : exMetrics?.pr ?? Infinity;
+      setRestRecord(''); 
       
       // Check PR condition (must be > prevMax and at least realistic weight > 0)
-      if (currentWeight > prevMax && currentWeight > 0) {
-        setPrEvent({ exercise: ex.exercise_name, weight: currentWeight });
+      if (net(currentWeight) > prevMax && net(currentWeight) > 0) {
+        setRestRecord(`Récord · ${ex.exercise_name} · ${net(currentWeight)} kg`);
+        setPrEvent({ exercise: ex.exercise_name, weight: net(currentWeight) });
         setShowConfetti(true);
         setTimeout(() => {
           setShowConfetti(false);
@@ -556,19 +599,22 @@ function RoutineViewer() {
         });
         // Cada serie con lo que realmente hizo: queda en el historial
         const sets = (ex.sets || []).map((set: any) => ({
-          reps: set.reps,
+          reps: draft.series[set.id]?.extra?.lados ? Math.min(draft.series[set.id].extra!.lados!.izq,draft.series[set.id].extra!.lados!.der) : draft.series[set.id]?.reps ?? set.reps,
+          extra: draft.series[set.id]?.extra,
           weight: getSetWeight(set),
           rpe: setRpes[set.id] ? parseFloat(setRpes[set.id]) : null,
           done: !!completedSets[set.id],
-          type: set.type,
+          type: draft.series[set.id]?.tipo || set.type,
         }));
-        return { id: ex.id, weight: maxWeight, sets };
+        const notas = draft.ejercicios[ex.id];
+        const anterior = history.flatMap(h => h.exercises).find(e => e.name === ex.exercise_name && e.fija !== undefined);
+        return { id: ex.id, weight: maxWeight, sets, reemplazo: notas?.reemplazo, fija: notas?.fija ?? anterior?.fija ?? '', nota: notas?.nota || '' };
       });
 
       const res = await fetch('/api/alumno/routine/finish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exercises, day_id: day.id, performed_on: todayLocal() })
+        body: JSON.stringify({ exercises, day_id: day.id, performed_on: todayLocal(), comment: draft.ajustes[day.id] ? 'Ajuste por bienestar bajo: menos series y más reserva.' : undefined })
       });
 
       if (res.ok) {
@@ -781,6 +827,9 @@ function RoutineViewer() {
                   );
                 })() : (
                   <>
+                    {(bajo || draft.ajustes[day.id]) && <button className="btn-ghost" disabled={day.exercises.some((e:any)=>e.sets.some((s:any)=>completedSets[s.id]))}
+                      onClick={()=>editar({...draft,ajustes:{...draft.ajustes,[day.id]:!draft.ajustes[day.id]}})}>
+                      {draft.ajustes[day.id] ? 'Ajuste por bienestar activo · volver al plan' : 'Bienestar bajo · sacar una serie por ejercicio y dejar tres reps en reserva'}</button>}
                     <details className="wk-help">
                       <summary><CircleHelp size={16} strokeWidth={2} /> Cómo leer tu rutina</summary>
                       <ul>
@@ -834,6 +883,16 @@ function RoutineViewer() {
                                   <button className="wk-info-btn" onClick={() => setInfoModal(ex)}><CirclePlay size={15} strokeWidth={2} /> Ver técnica</button>
                                 </div>
 
+                                <div className="wk-rest">
+                                  <button className="wk-info-btn" onClick={()=>setDiscos(getSetWeight(sets[0] || {}))}>Calculadora de discos</button>
+                                  <Aproximacion kg={getSetWeight(sets[0] || {})} barra={leerConfigDiscos(routine.userId).barra}/>
+                                  <label>Máquina ocupada<select disabled={doneCount>0} value={draft.ejercicios[ex.id]?.reemplazo || ''} onChange={e=>editEj(ex.id,{reemplazo:e.target.value})}>
+                                    <option value="">Usar {ex.original_name}</option>{(routine.catalogo||[]).filter((c:any)=>c.id!==ex.exercise_id).map((c:any)=><option key={c.id} value={c.id}>{c.name}</option>)}
+                                  </select></label>
+                                  <label>Nota fija<input maxLength={500} value={draft.ejercicios[ex.id]?.fija ?? history.flatMap(h=>h.exercises).find(e=>e.name===ex.exercise_name && e.fija!==undefined)?.fija ?? ''} onChange={e=>editEj(ex.id,{fija:e.target.value})}/></label>
+                                  <label>Nota de hoy<input maxLength={500} value={draft.ejercicios[ex.id]?.nota || ''} onChange={e=>editEj(ex.id,{nota:e.target.value})}/></label>
+                                  {history.flatMap(h=>h.exercises).find(e=>e.name===ex.exercise_name && e.nota)?.nota && <p>La vez pasada: {history.flatMap(h=>h.exercises).find(e=>e.name===ex.exercise_name && e.nota)?.nota}</p>}
+                                </div>
                                 {prev && (
                                   <div className="wk-last">
                                     <span>{etiquetaCarga(prev)}:</span>
@@ -867,6 +926,10 @@ function RoutineViewer() {
                                   const done = !!completedSets[set.id];
                                   const prescribed = toNumber(set.weight);
                                   const current = getSetWeight(set);
+                                  const registro = draft.series[set.id] || {};
+                                  const extra = registro.extra || {};
+                                  const sub = extra.sub || [];
+                                  const cambiarExtra = (v:ExtraSerie) => editSet(set.id,{extra:{...extra,...v}});
                                   const typeClass = set.type === 'Top' ? 'top' : set.type === 'Back' ? 'back' : '';
 
                                   return (
@@ -890,7 +953,7 @@ function RoutineViewer() {
 
                                       <div className="wk-inputs">
                                         <div className="wk-field">
-                                          <span className="wk-label">Peso usado (kg)</span>
+                                          <span className="wk-label">{ex.meta?.assisted ? 'Ayuda (kg)' : extra.mancuerna ? 'Kg por mancuerna' : 'Peso usado (kg)'}</span>
                                           <div className="wk-stepper">
                                             <button type="button" aria-label="Restar 2.5 kg" onClick={() => updateSetWeight(set.id, current - 2.5)}>−</button>
                                             <input
@@ -923,6 +986,18 @@ function RoutineViewer() {
                                         </div>
                                       </div>
 
+                                      <details className="wk-help"><summary>Repeticiones y tipo de serie</summary>
+                                        <fieldset className="wk-rest" disabled={done}>
+                                          <label>Reps realizadas<input type="number" min="0" max="1000" value={registro.reps ?? ''} placeholder={set.reps} onChange={e=>editSet(set.id,{reps:e.target.value==='' ? undefined : Number(e.target.value)})}/></label>
+                                          <label><input type="checkbox" checked={!!extra.mancuerna} onChange={e=>cambiarExtra({mancuerna:e.target.checked})}/> Peso de cada mancuerna</label>
+                                          <label><input type="checkbox" checked={!!extra.lados} onChange={e=>cambiarExtra({lados:e.target.checked ? {izq:registro.reps ?? (parseInt(set.reps) || 0),der:registro.reps ?? (parseInt(set.reps) || 0)}:undefined})}/> Registrar por lado</label>
+                                          {extra.lados && (['izq','der'] as const).map(l=><label key={l}>{l==='izq'?'Izquierda':'Derecha'}<input type="number" min="0" max="1000" value={extra.lados![l]} onChange={e=>cambiarExtra({lados:{...extra.lados!,[l]:Number(e.target.value)}})}/></label>)}
+                                          <label>Tipo<select value={registro.tipo || set.type || 'Normal'} onChange={e=>editSet(set.id,{tipo:e.target.value,extra:{...extra,sub:undefined}})}>
+                                            <option>{set.type || 'Normal'}</option>{Object.entries(ETIQUETA_SERIE).filter(([k])=>k!==set.type).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
+                                          {TIPOS_CON_SUB.has(registro.tipo || set.type) && <div>{sub.map((x,k)=><div key={k}><label>Kg<input type="number" min="0" step=".25" value={x.kg} onChange={e=>cambiarExtra({sub:sub.map((v,i)=>i===k?{...v,kg:Number(e.target.value)}:v)})}/></label>
+                                            <label>Reps<input type="number" min="0" value={x.reps} onChange={e=>cambiarExtra({sub:sub.map((v,i)=>i===k?{...v,reps:Number(e.target.value)}:v)})}/></label>
+                                            <button onClick={()=>cambiarExtra({sub:sub.filter((_,i)=>i!==k)})}>Quitar</button></div>)}<button disabled={sub.length>=12} onClick={()=>cambiarExtra({sub:[...sub,{kg:current,reps:0}]})}>Agregar mini-serie</button></div>}
+                                        </fieldset></details>
                                       <button
                                         className={`wk-check${done ? ' is-done' : ''}`}
                                         onClick={() => handleCheckSet(ex, set, !done, day)}
@@ -972,6 +1047,7 @@ function RoutineViewer() {
 
       {/* Temporizador de descanso */}
       <AnimatePresence>
+        {discos !== null && <div className="lf-features"><CalculadoraDiscos userId={routine.userId} kgInicial={discos} onCerrar={()=>setDiscos(null)}/></div>}
         {restTimer && (
           <motion.div
             className="rest-timer"
@@ -986,7 +1062,7 @@ function RoutineViewer() {
               <Timer size={22} strokeWidth={2} className={restTimer.endsAt - now <= 10_000 ? 'is-ending' : ''} />
               <div className="rest-timer-info">
                 <strong className={restTimer.endsAt - now <= 10_000 ? 'is-ending' : ''}>{formatClock(restTimer.endsAt - now)}</strong>
-                <span>{restTimer.label}</span>
+                <span>{restTimer.label}{restRecord && ' · '+restRecord}</span>
               </div>
               <div className="rest-timer-actions">
                 <button type="button" onClick={() => adjustRestTimer(-15_000)} aria-label="Restar 15 segundos">−15</button>

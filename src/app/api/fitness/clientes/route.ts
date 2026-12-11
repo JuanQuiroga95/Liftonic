@@ -73,7 +73,7 @@ export async function GET(req: NextRequest) {
         SELECT MAX(fecha) FILTER (WHERE estado='hecha') AS ultima_actividad,
           COUNT(*) FILTER (WHERE fecha >= ${hoy}::date - 6)::int AS previstas,
           COUNT(*) FILTER (WHERE fecha >= ${hoy}::date - 6 AND estado='hecha')::int AS hechas
-        FROM fit_sesiones WHERE cliente_id=c.id AND profe_id=c.profe_id AND fecha <= ${hoy}::date
+        FROM fit_sesiones s WHERE s.cliente_id=c.id AND s.profe_id=c.profe_id AND (s.estado='hecha' OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(to_jsonb(c)->'pausas') p WHERE s.fecha BETWEEN (p->>'desde')::date AND (p->>'hasta')::date)) AND fecha <= ${hoy}::date
       ) actividad ON true
       WHERE c.profe_id = ${s.userId} AND (${id ? Number(id) : null}::int IS NULL OR c.id = ${id ? Number(id) : null})
       ORDER BY c.activo DESC, u.nombre`

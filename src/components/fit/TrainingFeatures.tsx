@@ -13,6 +13,9 @@ const Load = dynamic(() => import('@/components/fitness/CargaPanel'), { loading 
 const Questionnaires = dynamic(() => import('@/components/fitness/CuestionariosProfe'), { loading });
 const Answers = dynamic(() => import('@/components/fitness/CuestionarioCliente'), { loading });
 const Templates = dynamic(() => import('@/components/fitness/PlantillasBiblioteca'), { loading });
+const Progress = dynamic(() => import('@/components/fitness/ProgresoPanel'), { loading });
+const Assistant = dynamic(() => import('@/components/fitness/AsistenteProfe'), { loading });
+const Pausas = dynamic(() => import('@/components/fitness/Pausas'), { loading });
 const Report = dynamic(() => import('@/components/fitness/InformeEvolucion'), { loading });
 
 type Identity = { userId: number; clientId?: number; name: string; role: 'ALUMNO' | 'PROFESSOR' };
@@ -20,7 +23,7 @@ export function FeatureSurface({children}: {children: ReactNode}) {
   return <div className="lf-features">{children}</div>;
 }
 export function TrainingFeatures({section, studentId, children, sessionId, onProfile}: {
-  section: 'today' | 'planning' | 'programs' | 'evaluations' | 'load' | 'questions' | 'templates';
+  section: 'progress' | 'pauses' | 'today' | 'planning' | 'programs' | 'evaluations' | 'load' | 'questions' | 'templates';
   studentId?: string; children?: ReactNode; sessionId?: number | null; onProfile?: () => void;
 }) {
   const [identity, setIdentity] = useState<Identity | null>(null);
@@ -43,6 +46,8 @@ export function TrainingFeatures({section, studentId, children, sessionId, onPro
   if (error) return <><div className="fx-card" role="alert">{error} <button className="btn-ghost" onClick={() => setAttempt(n => n+1)}>Reintentar</button></div>{children}</>;
   if (!identity) return <p role="status">Cargando…</p>;
   const professor = identity.role === 'PROFESSOR';
+  if (section === 'progress') return <FeatureSurface><Progress clienteId={professor ? identity.clientId : undefined} />{professor && identity.clientId && <Assistant clienteId={identity.clientId} />}</FeatureSurface>;
+  if (section === 'pauses') return <FeatureSurface><Pausas clienteId={identity.clientId} /></FeatureSurface>;
   if (section === 'today') return <Today userId={identity.userId} sesionId={sessionId} onPerfil={onProfile || (() => {})} fallback={children}/>;
   return <FeatureSurface>
     {section === 'planning' && <Planning clienteId={identity.clientId} />}

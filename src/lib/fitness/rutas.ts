@@ -29,6 +29,9 @@ export function permisoFitness(s: Identidad, path: string, method = 'GET'): bool
   if (path === '/api/fitness/me') return method === 'GET'
   if (path === '/api/fitness/clientes') return s.rol === 'profe_fit' ? ['GET', 'POST', 'PATCH', 'DELETE'].includes(method) : method === 'GET'
   if (path === '/api/fitness/planes-clientes') return method === 'GET' || (s.rol === 'profe_fit' && ['PATCH', 'POST'].includes(method))
+  if (path === '/api/fitness/asistente') return s.rol === 'profe_fit' && method === 'POST'
+  if (path === '/api/fitness/importar') return method === 'POST'
+  if (path === '/api/fitness/pausas') return ['GET', 'POST', 'DELETE'].includes(method)
   if (path === '/api/fitness/anamnesis') return ['GET', 'POST'].includes(method)
   if (path === '/api/fitness/sesiones') return s.rol === 'profe_fit' ? ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method) : method === 'GET'
   if (path === '/api/fitness/sesiones/copiar') return s.rol === 'profe_fit' && method === 'POST'
@@ -37,6 +40,9 @@ export function permisoFitness(s: Identidad, path: string, method = 'GET'): bool
   // Programas por fases: solo el profe (el cliente ve las sesiones que genera en su calendario).
   if (path === '/api/fitness/programas') return s.rol === 'profe_fit' && ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'].includes(method)
   if (path === '/api/fitness/entreno') return s.rol === 'cliente_fit' && ['GET', 'POST'].includes(method)
+  // "Máquina ocupada": el alumno ve alternativas y cambia el ejercicio solo en su sesión de hoy.
+  if (path === '/api/fitness/entreno/alternativas') return s.rol === 'cliente_fit' && method === 'GET'
+  if (path === '/api/fitness/entreno/reemplazo') return s.rol === 'cliente_fit' && ['POST', 'DELETE'].includes(method)
   if (path === '/api/fitness/descanso') return s.rol === 'cliente_fit' && ['POST', 'DELETE'].includes(method)
   if (path === '/api/fitness/progreso') return method === 'GET'
   if (path === '/api/fitness/mensajes') return ['GET', 'POST'].includes(method)

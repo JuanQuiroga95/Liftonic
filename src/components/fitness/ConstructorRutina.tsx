@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { MUSCULOS } from '@/lib/fitness/validacion'
 import { grupoDeZona, zonaDe } from '@/lib/fitness/mapaMuscular'
 import { TIPOS_BLOQUE, TIPOS_SERIE, serieVacia, ajustarSeries, repsComunes, resumenSeries, etiquetaReps, seriesDesdeAtajo, segundosSerie, repsSegundos, type BloquePlan, type EjercicioPlan, type PlanSesion } from '@/lib/fitness/sesiones'
+import { ETIQUETA_SERIE } from '@/lib/fitness/seriesExtra'
 import { ATAJOS_INTERVALOS, ETIQUETA_BLOQUE, PREPARACION_SEG, duracionBloqueSeg, mmss, modoBloque, valoresPorTipo } from '@/lib/fitness/bloques'
 import { kgDesdePct, pctDesdeKg, zonaIntensidad } from '@/lib/fitness/intensidad'
 import { formatoKg } from '@/lib/fitness/entreno'
@@ -327,7 +328,7 @@ export function ModalEjercicio({ bloque, ex, rm, clienteRm, onCambiar, onQuitar,
                   <label>RIR<input type="number" inputMode="numeric" min={0} max={10} value={r.rir_obj ?? ''} onChange={e => onCambiar(x => { x.series[ri].rir_obj = e.target.value === '' ? null : Number(e.target.value) })} /></label>
                 </div>
                 {abierta && <div className="fx-serie-campos">
-                  <label>TIPO<select value={r.tipo} onChange={e => onCambiar(x => { x.series[ri].tipo = e.target.value as any })}>{TIPOS_SERIE.map(t => <option key={t}>{t}</option>)}</select></label>
+                  <label>TIPO<select value={r.tipo} onChange={e => onCambiar(x => { x.series[ri].tipo = e.target.value as any })}>{TIPOS_SERIE.map(t => <option key={t} value={t}>{ETIQUETA_SERIE[t] ?? t}</option>)}</select></label>
                   <label>RPE<input type="number" inputMode="decimal" step="any" min={0} max={10} value={r.rpe_obj ?? ''} onChange={e => onCambiar(x => { x.series[ri].rpe_obj = e.target.value === '' ? null : Number(e.target.value) })} /></label>
                   <label>%1RM<input type="number" inputMode="decimal" step="any" min={0} value={r.pct_1rm ?? ''} onChange={e => onCambiar(x => { const v = e.target.value === '' ? null : Number(e.target.value); x.series[ri].pct_1rm = v
                     // Con RM conocido, poner el % completa los kg (el profe los puede retocar después).

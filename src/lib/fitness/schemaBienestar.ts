@@ -15,6 +15,7 @@ export const FIT_BIENESTAR_SCHEMA = [
     intensidad SMALLINT NOT NULL CHECK (intensidad BETWEEN 1 AND 10), tipo VARCHAR(10) NOT NULL DEFAULT 'molestia',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
+  `ALTER TABLE fit_checkins ADD COLUMN IF NOT EXISTS ciclo TEXT`,
   `CREATE INDEX IF NOT EXISTS idx_fit_dolores_cliente ON fit_dolores(cliente_id, fecha)`,
 
   // Cuestionarios que arma el profe y cada envío a un cliente con sus respuestas.

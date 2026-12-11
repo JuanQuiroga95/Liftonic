@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
+import type { ExtraSerie } from '@/lib/fitness/seriesExtra';
+import { TrainingFeatures } from './TrainingFeatures';
 import { ChevronLeft, ChevronRight, Dumbbell, Search } from 'lucide-react';
 import { semaforo, COLOR_SEMAFORO } from '@/lib/fit/wellness';
 import { fitApi, mensajeError, todayLocal, fechaLarga, fechaCorta, formatKg } from './api';
 
 // Calendario mensual e historial de entrenamientos (alumno y profe).
 
-export type SetLog = { reps: string; weight: number | null; rpe: number | null; done: boolean; type?: string };
-export type ExerciseLog = { name: string; exercise_id?: string; sets?: SetLog[]; weight?: number | null };
+export type SetLog = { reps: string; weight: number | null; rpe: number | null; done: boolean; type?: string; extra?: ExtraSerie };
+export type ExerciseLog = { original?: string; nota?: string; fija?: string; assisted?: boolean; pesoCorporal?: number | null; name: string; exercise_id?: string; sets?: SetLog[]; weight?: number | null };
 export type WorkoutLog = { id: string; performed_on: string; day_name: string; routine_title: string; week_number?: number; exercises: ExerciseLog[]; comment?: string | null; legacy?: boolean };
 
 /** Lo último que hizo en cada ejercicio (por id del ejercicio y por nombre), para mostrar "la última vez". */
@@ -117,6 +119,8 @@ export function WorkoutDetail({ log }: { log: WorkoutLog }) {
       {(log.exercises || []).map((ex, i) => (
         <div key={i} className="wl-ej">
           <div className="wl-ej-head"><span className="wl-ej-num">{i + 1}</span><strong>{ex.name}</strong></div>
+          {ex.original && <p>Reemplazó a {ex.original} por hoy.</p>}
+          {ex.fija && <p>Nota fija · {ex.fija}</p>}{ex.nota && <p>Nota de la sesión · {ex.nota}</p>}
           {log.legacy || !ex.sets?.length ? (
             <p className="wl-legacy">{ex.weight != null ? `Peso máximo: ${formatKg(Number(ex.weight))} kg` : 'Sin datos'}</p>
           ) : (
@@ -126,8 +130,9 @@ export function WorkoutDetail({ log }: { log: WorkoutLog }) {
                 {ex.sets.map((s, j) => (
                   <tr key={j} className={s.done ? '' : 'is-skip'}>
                     <td>{j + 1}{s.type && s.type !== 'Normal' ? <em className="wl-tipo">{s.type}</em> : null}</td>
-                    <td>{s.reps || '—'}</td>
-                    <td><strong>{s.weight != null && s.weight > 0 ? `${formatKg(s.weight)} kg` : '—'}</strong></td>
+                    <td>{s.extra?.lados ? `Izq. ${s.extra.lados.izq} · Der. ${s.extra.lados.der}` : s.reps || '—'}
+                    {s.extra?.sub?.map((v,i)=><small key={i}> · {v.kg} kg × {v.reps}</small>)}</td>
+                    <td><strong>{s.weight != null && s.weight > 0 ? `${formatKg(s.weight)} kg` : '—'}</strong>{s.extra?.mancuerna ? ' c/u' : ''}{ex.assisted && s.weight!=null ? ` ayuda${ex.pesoCorporal!=null ? ' · '+formatKg(Math.max(0,ex.pesoCorporal-s.weight))+' kg netos' : ''}` : ''}</td>
                     <td>{s.rpe ?? '—'}</td>
                   </tr>
                 ))}
@@ -174,6 +179,7 @@ export function HistorialEntrenos({ studentId }: { studentId?: string }) {
 
   return (
     <div className="fx-stack">
+      <TrainingFeatures section="progress" studentId={studentId} />
       <div className="fx-buscador">
         <Search size={16} />
         <input value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar un ejercicio (ej.: sentadilla)" aria-label="Buscar ejercicio" />
@@ -270,7 +276,7 @@ export function CalendarioFit({ studentId, onEntrenar }: { studentId?: string; o
   }
 
   return (
-    <div className="fx-stack">
+    <div className="fx-stack"><TrainingFeatures section="pauses" studentId={studentId}/>
       <section className="fx-card cal">
         <div className="cal-head">
           <button type="button" className="cal-nav" onClick={() => cambiarMes(-1)} aria-label="Mes anterior"><ChevronLeft size={18} /></button>

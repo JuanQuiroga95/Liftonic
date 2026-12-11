@@ -406,3 +406,54 @@
 .fit-root .fx-series .fx-duracion-serie label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--silver)}
 .fit-root .fx-series .fx-duracion-serie input{width:76px;min-height:40px}.fit-root .fx-series .fx-duracion-serie button{min-height:40px;margin:0;border-radius:10px}
 .fit-root .fx-duracion-serie button:disabled{opacity:.5;cursor:default}
+
+/* Registro de series */
+.fx-herramientas{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.fx-herramientas .fx-pildora{min-height:32px;padding:5px 11px;font-size:12.5px}
+.fx-cambio{margin:0 0 10px;padding:8px 12px;border-radius:12px;border:1px solid var(--fx-borde-2);background:var(--fx-panel);color:var(--silver);font-size:13px}
+.fx-cambio strong{color:#fff}
+.fx-notas{display:grid;gap:8px;margin:0 0 12px}
+.fx-nota-previa{margin:0;padding:8px 12px;border-radius:12px;background:var(--fx-panel);border:1px dashed var(--fx-borde-2);color:var(--silver);font-size:13px}
+.fx-nota-fija{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 12px;border-radius:12px;background:var(--fx-panel);border:1px solid var(--fx-borde);font-size:14px}
+.fx-nota-fija span{min-width:0;overflow-wrap:anywhere}
+.fx-nota-fija .fx-contar,.fx-nota-agregar{margin:0}
+.fx-nota-agregar{justify-self:start}
+.fx-nota-campo{display:grid;gap:6px;font-size:13px;font-weight:700;color:#fff}
+.fx-nota-campo small{font-weight:400;color:var(--silver)}
+.fx-nota-campo input,.fx-nota-campo textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--fx-borde-2);background:var(--fx-panel);color:#fff;font:400 14px 'DM Sans',sans-serif;resize:vertical}
+.fx-nota-hoy{margin:0 0 16px}
+.fx-lados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:center;min-width:0}
+.fx-lados input{width:100%;min-width:0;box-sizing:border-box;padding-inline:4px!important;text-align:center}
+.fx-lados small{grid-column:1/-1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-series .fx-serie-extra{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 2px;border-top:1px solid #8883}
+.fx-serie-extra-titulo{font-size:12px;font-weight:700;color:var(--accent-2)}
+.fx-serie-extra small{font-size:12px;color:var(--silver)}
+.fx-sub{display:flex;align-items:center;gap:6px}
+.fx-sub input{width:64px;min-height:40px;box-sizing:border-box;text-align:center}
+.fx-sub>span{color:var(--silver)}
+.fx-sub-quitar{width:32px;height:32px;font-size:14px}
+.fit-burst.fx-burst-record b{color:#fdba74;text-shadow:0 2px 14px rgba(255,122,26,.75);font-size:16px}
+.fit-burst.fx-burst-record i{--c:var(--neon-blue)}
+.fx-aproximacion{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--fx-panel);border:1px solid var(--fx-borde)}
+.fx-aproximacion summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent-2)}
+.fx-aproximacion ol{margin:10px 0 6px;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.fx-aproximacion p{margin:0;font-size:12px;color:var(--silver)}
+/* Modales chicos (calculadora, máquina ocupada): misma caja que el resto, sin las dos columnas del editor. */
+.fx-modal-caja.fx-modal-chica{width:min(520px,100%)}
+.fx-modal-simple{display:grid;gap:14px;padding:16px 18px;overflow-y:auto}
+.fx-discos-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fx-discos-campos label{display:grid;gap:6px;font-size:13px;color:var(--silver)}
+.fx-discos-campos input,.fx-discos-campos select{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--fx-borde-2);background:var(--fx-panel);color:#fff;font:600 16px 'DM Sans',sans-serif}
+.fx-barra-virtual{position:relative;display:flex;align-items:center;gap:3px;min-height:110px;padding:0 12px;border-radius:14px;background:#0d0d0d;border:1px solid var(--fx-borde);overflow:hidden}
+.fx-barra-eje{position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;background:linear-gradient(#cfcfcf,#8a8a8a)}
+.fx-barra-virtual i{position:relative;width:14px;border-radius:4px;box-shadow:inset -2px 0 0 rgba(0,0,0,.25)}
+.fx-discos-resultado{margin:0;font-size:15px;color:var(--silver)}
+.fx-discos-resultado strong{font:800 18px var(--fx-display);color:#fff}
+.fx-discos-disponibles{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}
+.fx-discos-disponibles legend{margin-bottom:8px;font-size:13px;color:var(--silver)}
+.fx-alternativas{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.fx-alternativas .fx-ejercicio-elegir{border:1px solid var(--fx-borde);border-radius:14px;background:var(--fx-panel);color:#fff;cursor:pointer}
+.fx-alternativas .fx-ejercicio-elegir:hover{border-color:var(--accent)}
+@media (max-width:420px){.fx-sub input{width:56px}}
+.fx-record-descanso{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:rgba(255,122,26,.12);border:1px solid rgba(255,122,26,.45);color:#fdba74;font:800 16px var(--fx-display);text-align:center;animation:fx-aparece .25s ease-out}
+@media (prefers-reduced-motion:reduce){.fx-record-descanso{animation:none}}

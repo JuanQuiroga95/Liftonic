@@ -1,5 +1,6 @@
 'use client'
 import { etiquetaReps, type PlanSesion } from '@/lib/fitness/sesiones'
+import { ETIQUETA_SERIE, textoRealizado, type ExtraSerie, type ExtrasSesion } from '@/lib/fitness/seriesExtra'
 import { zonaIntensidad } from '@/lib/fitness/intensidad'
 import { ETIQUETA_BLOQUE, modoBloque, resumenBloque } from '@/lib/fitness/bloques'
 import { miniaturaDe } from '@/lib/fitness/miniatura'
@@ -40,14 +41,18 @@ export function MediaConObjetivo({ url, tipo, nombre, objetivo, descripcion }: {
       {como && <><strong className={texto ? 'fit-objetivo-sep' : undefined}>📋 Cómo se hace</strong><p className="fit-prewrap">{como}</p></>}
     </aside></div>
 }
-export default function SesionVista({ plan }: { plan: PlanSesion }) {
+export default function SesionVista({ plan, extras }: { plan: PlanSesion; extras?: ExtrasSesion | null }) {
+  const asistido = new Set((extras?.ejercicios ?? []).filter(x => x.asistido).map(x => x.id))
   return <section className="fit-card"><h2>{plan.titulo}</h2><p>{plan.objetivo}{plan.duracion_plan_min ? ` · ${plan.duracion_plan_min} min` : ''}</p>
+    {extras?.ajuste && <p className="fit-aviso">🫶 La hizo con el ajuste por bienestar bajo: {extras.ajuste}</p>}
     {plan.bloques.map((b, i) => <section key={b.id || i} className="fit-block"><h3>{ETIQUETA_BLOQUE[b.tipo]}{b.nombre ? ` · ${b.nombre}` : ''}</h3>{resumenBloque(b) && <p className="fit-bloque-resumen">⏱ {resumenBloque(b)}</p>}{b.notas && <p>{b.notas}</p>}
       {b.ejercicios.map((e, j) => <article key={e.id || j} className="fit-exercise"><h3>{e.nombre || `Ejercicio ${e.ejercicio_id}`}</h3><MediaConObjetivo url={e.video_url} tipo={e.video_tipo} nombre={e.nombre} objetivo={e.objetivo} descripcion={e.descripcion} />
         {modoBloque(b) === 'series' && <p>{e.superserie_grupo && `Grupo ${e.superserie_grupo} · `}Descanso: {e.descanso_seg}s entre series{e.descanso_post_seg != null && ` · ${e.descanso_post_seg}s al terminar`} {e.tempo && `· Tempo ${e.tempo}`}</p>}<p>{e.notas_profe}</p>
+        {(() => { const cambio = extras?.reemplazos.find(x => x.sesion_ejercicio_id === e.id); return cambio ? <p className="fit-aviso">🔁 Lo cambió por máquina ocupada · el plan tenía <strong>{cambio.original}</strong></p> : null })()}
+        {(() => { const nota = extras?.notas_hoy.find(x => x.sesion_ejercicio_id === e.id); return nota ? <p className="fit-prewrap">📝 Anotó: “{nota.texto}”</p> : null })()}
         <ol className="fit-series-summary">{e.series.map((r, k) => { const real = (r as any).real
-          return <li key={r.id || k}>{modoBloque(b) === 'series' ? `${r.tipo}: ` : ''}{etiquetaReps(r.reps_obj)}{r.kg_obj !== null ? ` · ${r.kg_obj} kg` : ''}{r.rir_obj !== null ? ` · RIR ${r.rir_obj}` : ''}{r.rpe_obj !== null ? ` · RPE ${r.rpe_obj}` : ''}{r.pct_1rm !== null && <> · <ZonaChip pct={r.pct_1rm} /></>}
-            {real && <strong className="fit-done"> → hizo {Number(real.kg)} kg × {real.reps}{real.rir !== null ? ` · RIR ${Number(real.rir)}` : ''}</strong>}</li> })}</ol>
+          return <li key={r.id || k}>{modoBloque(b) === 'series' ? `${ETIQUETA_SERIE[r.tipo] ?? r.tipo}: ` : ''}{etiquetaReps(r.reps_obj)}{r.kg_obj !== null ? ` · ${r.kg_obj} kg` : ''}{r.rir_obj !== null ? ` · RIR ${r.rir_obj}` : ''}{r.rpe_obj !== null ? ` · RPE ${r.rpe_obj}` : ''}{r.pct_1rm !== null && <> · <ZonaChip pct={r.pct_1rm} /></>}
+            {real && <strong className="fit-done"> → hizo {textoRealizado(Number(real.kg), real.reps, real.extra as ExtraSerie | null, asistido.has(e.ejercicio_id))}{real.rir !== null ? ` · RIR ${Number(real.rir)}` : ''}</strong>}</li> })}</ol>
         {(e as any).rpe_real && <p>Le costó: RPE {Number((e as any).rpe_real)}</p>}
       </article>)}
     </section>)}

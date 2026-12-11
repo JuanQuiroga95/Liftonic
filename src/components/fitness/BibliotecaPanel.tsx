@@ -5,8 +5,8 @@ import { fitApi, mensajeError } from './api'
 import { VideoEjercicio } from './SesionVista'
 import { tipoArchivoEjercicio, archivoEjercicioValido, ERROR_ARCHIVO_EJERCICIO } from '@/lib/fitness/archivoEjercicio'
 
-export type Ejercicio = { id: number; nombre: string; unilateral?: boolean; grupo_muscular_principal: string; grupos_secundarios: string[]; patron: string; equipamiento: string; video_url: string; video_tipo: string; oculto: boolean; descripcion: string; objetivo?: string | null; profe_id: number | null }
-const vacio: { id?: number; nombre: string; grupo_muscular_principal: string; grupos_secundarios: string[]; patron: string; equipamiento: string; unilateral: boolean; descripcion: string; objetivo: string; video_url: string; video_tipo: string } = { nombre: '', grupo_muscular_principal: 'Pecho', grupos_secundarios: [] as string[], patron: 'otro', equipamiento: '', unilateral: false, descripcion: '', objetivo: '', video_url: '', video_tipo: 'LINK' }
+export type Ejercicio = { id: number; nombre: string; unilateral?: boolean; asistido?: boolean; grupo_muscular_principal: string; grupos_secundarios: string[]; patron: string; equipamiento: string; video_url: string; video_tipo: string; oculto: boolean; descripcion: string; objetivo?: string | null; profe_id: number | null }
+const vacio: { id?: number; nombre: string; grupo_muscular_principal: string; grupos_secundarios: string[]; patron: string; equipamiento: string; unilateral: boolean; asistido: boolean; descripcion: string; objetivo: string; video_url: string; video_tipo: string } = { nombre: '', grupo_muscular_principal: 'Pecho', grupos_secundarios: [] as string[], patron: 'otro', equipamiento: '', unilateral: false, asistido: false, descripcion: '', objetivo: '', video_url: '', video_tipo: 'LINK' }
 export default function BibliotecaPanel({ onElegir }: { onElegir?: (e: Ejercicio) => void }) {
   const [ejercicios, setEjercicios] = useState<Ejercicio[]>([])
   const [filtros, setFiltros] = useState({ texto: '', grupo: '', equipo: '', patron: '', ocultos: false })
@@ -42,7 +42,7 @@ export default function BibliotecaPanel({ onElegir }: { onElegir?: (e: Ejercicio
       setForm(null); await cargar()
     } catch (e) { setError(mensajeError(e)) } finally { setOcupado(false) }
   }
-  const editar = (e: Ejercicio) => { setAviso(''); setError(''); setArchivoFallido(false); setForm({ id: e.id, nombre: e.nombre, grupo_muscular_principal: e.grupo_muscular_principal || 'Pecho', grupos_secundarios: e.grupos_secundarios || [], patron: e.patron || 'otro', equipamiento: e.equipamiento || '', unilateral: !!e.unilateral, descripcion: e.descripcion || '', objetivo: e.objetivo || '', video_url: e.video_url || '', video_tipo: e.video_tipo || 'LINK' }); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  const editar = (e: Ejercicio) => { setAviso(''); setError(''); setArchivoFallido(false); setForm({ id: e.id, nombre: e.nombre, grupo_muscular_principal: e.grupo_muscular_principal || 'Pecho', grupos_secundarios: e.grupos_secundarios || [], patron: e.patron || 'otro', equipamiento: e.equipamiento || '', unilateral: !!e.unilateral, asistido: !!e.asistido, descripcion: e.descripcion || '', objetivo: e.objetivo || '', video_url: e.video_url || '', video_tipo: e.video_tipo || 'LINK' }); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   async function borrar(e: Ejercicio) {
     if (!window.confirm(`¿Borrar «${e.nombre}» de tu biblioteca?`)) return
     setError(''); setAviso('')
@@ -62,6 +62,7 @@ export default function BibliotecaPanel({ onElegir }: { onElegir?: (e: Ejercicio
       <label>Patrón<select value={form.patron} onChange={e => setForm({ ...form, patron: e.target.value })}>{PATRONES.map(m => <option key={m} value={m}>{etiquetaPatron(m)}</option>)}</select></label>
       <label>Equipamiento<input placeholder="Ej.: Mancuerna, banco" maxLength={100} value={form.equipamiento} onChange={e => setForm({ ...form, equipamiento: e.target.value })} /></label>
       <label><input type="checkbox" checked={form.unilateral} onChange={e => setForm({ ...form, unilateral: e.target.checked })} /> Unilateral</label>
+      <label title="Dominadas o fondos con contrapeso: el alumno carga la ayuda y menos ayuda cuenta como progreso"><input type="checkbox" checked={form.asistido} onChange={e => setForm({ ...form, asistido: e.target.checked })} /> Asistido (se carga la ayuda)</label>
       <label>Objetivo (lo ve el cliente al lado de la foto)<textarea rows={2} placeholder="Qué se busca con el ejercicio. Si lo dejás vacío, lo escribe la IA al guardar." maxLength={300} value={form.objetivo} onChange={e => setForm({ ...form, objetivo: e.target.value })} /></label>
       <label>Descripción<textarea placeholder="Puntos técnicos clave, errores comunes, variantes…" maxLength={5000} value={form.descripcion} onChange={e => setForm({ ...form, descripcion: e.target.value })} /></label>
       <label>Link de YouTube o Instagram<input placeholder="https://youtube.com/…" type="url" value={form.video_tipo === 'LINK' ? form.video_url : ''} onChange={e => { setArchivoFallido(false); setError(''); setForm({ ...form, video_url: e.target.value, video_tipo: 'LINK' }) }} /></label>
