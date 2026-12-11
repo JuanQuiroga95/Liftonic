@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import { macrosDe, type Alimento } from '@/lib/fit/nutrition';
 import { ALIMENTOS_BASE } from '@/lib/fit/alimentosBase';
 
@@ -120,7 +121,8 @@ export function claveGemini(): string {
 
 /** Describe la forma de la clave para el log, sin revelarla. */
 function formaClave(k: string): string {
-  return `(clave: ${k.length} caracteres, empieza con "AIza": ${k.startsWith('AIza') ? 'sí' : 'no'})`;
+  const huella = createHash('sha256').update(k).digest('hex').slice(0, 8);
+  return `(clave: ${k.length} caracteres, prefijo ${k.slice(0, 3)}, huella ${huella})`;
 }
 
 /** Llama a Gemini con el texto (y la imagen, si hay). Devuelve el texto de la respuesta y los tokens usados. */
