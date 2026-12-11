@@ -1,0 +1,39 @@
+/* ─── Tema de Técnica en Liftonic ───
+   Lo único visual que cambia entre apps: la estructura (Tecnica.module.css) es
+   la misma en Liftonic y Wellness Fitness, y cada una pone acá sus colores y
+   letras. Liftonic: superficies oscuras con neón violeta, Inter y Outfit. */
+[data-tecnica] {
+  --t-fuente: 'Inter', system-ui, sans-serif;
+  --t-titulo: 'Outfit', 'Inter', sans-serif;
+  --t-fondo: var(--surface);
+  --t-panel: var(--surface-hover);
+  --t-borde: var(--border);
+  --t-texto: var(--foreground);
+  --t-suave: var(--foreground-muted);
+  --t-acento: var(--neon-pink);
+  --t-acento-suave: rgba(168, 85, 247, .12);
+  --t-sobre-acento: #ffffff;
+  --t-ok: var(--neon-green);
+  --t-aviso: var(--accent-amber);
+  --t-alerta: #ef4444;
+  --t-sobre-estado: #0b0b0b;
+  /* Gráficos (validados): violeta = actual, verde = Rep 1. */
+  --t-serie-actual: #a855f7;
+  --t-serie-ref: #059669;
+  --t-serie-otras: #52525b;
+  /* Capas sobre el video: tienen que verse sobre cualquier imagen. */
+  --t-canvas-ok: #22e39a;
+  --t-canvas-critico: #ec4899;
+  --t-canvas-barra: #c084fc;
+  --t-canvas-fantasma: #ffffff;
+  --t-canvas-plomada: rgba(255, 255, 255, .45);
+  --t-canvas-fondo: #0b0b0f;
+  --t-canvas-grilla: rgba(255, 255, 255, .06);
+  --t-canvas-texto: #ffffff;
+}
+[data-theme="light"] [data-tecnica] {
+  --t-acento-suave: rgba(209, 18, 119, .1);
+  --t-serie-actual: #9333ea;
+  --t-serie-ref: #059669;
+  --t-serie-otras: #a1a1aa;
+}

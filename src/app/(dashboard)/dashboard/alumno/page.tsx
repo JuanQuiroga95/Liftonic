@@ -7,13 +7,17 @@ import LogoutButton from "@/components/ui/LogoutButton";
 import Confetti from 'react-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
 import { signOut } from "next-auth/react";
-import { Dumbbell, TrendingUp, User, LogOut, Flame, CalendarDays, CircleCheck, CirclePlay, Check, ChevronDown, CircleHelp, Timer, Salad, MessageCircle, RotateCcw } from 'lucide-react';
+import { Dumbbell, TrendingUp, User, LogOut, Flame, CalendarDays, CircleCheck, CirclePlay, Check, ChevronDown, CircleHelp, Timer, Salad, MessageCircle, RotateCcw, Video } from 'lucide-react';
 import { REST_OPTIONS, formatRest } from '@/lib/rest';
 import { Checkin } from '@/components/fit/Bienestar';
 import { Chat, useUnread } from '@/components/fit/Seguimiento';
 import { CalendarioFit, HistorialEntrenos, WorkoutDetail, ultimaVez, type WorkoutLog } from '@/components/fit/Entrenos';
 import { NutricionAlumno } from '@/components/fit/Nutricion';
 import { todayLocal, fechaCorta } from '@/components/fit/api';
+import dynamic from 'next/dynamic';
+
+// Técnica por video (mismo módulo que Wellness Fitness): pesado, se carga al abrir la pestaña.
+const TecnicaPanel = dynamic(() => import('@/components/tecnica/TecnicaPanel'), { ssr: false, loading: () => <p style={{ padding: '1rem' }}>Cargando…</p> });
 
 type RestTimerState = { endsAt: number; total: number; label: string };
 
@@ -89,6 +93,7 @@ const getStreakInfo = (weeks: number) => {
 const NAV_TABS = [
   { id: "entreno", label: "Entreno", Icon: Dumbbell },
   { id: "calendario", label: "Calendario", Icon: CalendarDays },
+  { id: "tecnica", label: "Técnica", Icon: Video },
   { id: "progreso", label: "Progreso", Icon: TrendingUp },
   { id: "nutricion", label: "Nutrición", Icon: Salad },
   { id: "chat", label: "Chat", Icon: MessageCircle },
@@ -141,6 +146,8 @@ export default function AlumnoDashboard() {
         return <><Checkin/><TrainingFeatures section="today" sessionId={scheduledSession} onProfile={() => setActiveTab("perfil")}><RoutineViewer /></TrainingFeatures><TrainingFeatures section="questions"/></>;
       case "calendario":
         return <CalendarioFit onEntrenar={id => {setScheduledSession(id); setActiveTab("entreno");}} />;
+      case "tecnica":
+        return <TecnicaPanel />;
       case "progreso":
         return <ProgresoTabs />;
       case "nutricion":

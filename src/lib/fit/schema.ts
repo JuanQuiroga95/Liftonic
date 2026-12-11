@@ -113,6 +113,26 @@ export const FIT_SCHEMA = `
     date DATE NOT NULL,
     UNIQUE(student_id, date)
   );
+
+  -- Técnica por video (mismo módulo que Wellness Fitness). El video no se guarda:
+  -- quedan los números y el esqueleto compactado en telemetria (~40 KB), que el
+  -- listado nunca trae.
+  CREATE TABLE IF NOT EXISTS analisis_tecnica (
+    id SERIAL PRIMARY KEY,
+    student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    professor_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    creado_por UUID REFERENCES users(id) ON DELETE SET NULL,
+    ejercicio VARCHAR(30) NOT NULL,
+    grabado_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    duracion_ms INTEGER, fps NUMERIC, total_frames INTEGER,
+    calibracion VARCHAR(20), px_por_metro NUMERIC NOT NULL, estatura_cm NUMERIC, carga_kg NUMERIC,
+    total_reps SMALLINT NOT NULL DEFAULT 0, puntaje SMALLINT,
+    vel_pico_rep1 NUMERIC, vel_pico_ultima NUMERIC, perdida_vel_pct NUMERIC, vel_media NUMERIC, altura_salto_cm NUMERIC,
+    indicacion TEXT NOT NULL DEFAULT '',
+    video_url TEXT NULL,
+    telemetria JSONB NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS analisis_tecnica_student_idx ON analisis_tecnica(student_id, grabado_at DESC);
 `;
 
 let ready: Promise<void> | null = null;

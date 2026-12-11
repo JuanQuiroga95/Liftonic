@@ -10,11 +10,15 @@ import { BienestarProfe } from "@/components/fit/Bienestar";
 import { Chat, useUnread, AvisosOptIn } from "@/components/fit/Seguimiento";
 import { CalendarioFit, HistorialEntrenos } from "@/components/fit/Entrenos";
 import { NutricionProfe } from "@/components/fit/Nutricion";
+import dynamic from "next/dynamic";
+
+// Técnica por video (mismo módulo que Wellness Fitness): pesado, se carga al abrir la pestaña.
+const TecnicaPanel = dynamic(() => import("@/components/tecnica/TecnicaPanel"), { ssr: false, loading: () => <p>Cargando…</p> });
 
 // Pestañas de la ficha del alumno. Las nuevas (entrenos, calendario, bienestar, nutrición y chat)
 // vienen del Fitness de Wellness.
 const STUDENT_TABS = [
-  ['planificacion', 'Planificación'], ['programa', 'Programa'], ['evaluaciones', 'Evaluaciones'], ['carga', 'Carga'], ['rutina', 'Rutina Activa'], ['entrenos', 'Entrenos hechos'], ['calendario', 'Calendario'], ['bienestar', 'Bienestar'],
+  ['planificacion', 'Planificación'], ['programa', 'Programa'], ['evaluaciones', 'Evaluaciones'], ['tecnica', 'Técnica'], ['carga', 'Carga'], ['rutina', 'Rutina Activa'], ['entrenos', 'Entrenos hechos'], ['calendario', 'Calendario'], ['bienestar', 'Bienestar'],
   ['nutricion', 'Nutrición'], ['chat', 'Chat'], ['historial', 'Historial de Rutinas'], ['encuesta', 'Encuesta'], ['metricas', 'Métricas y RM'],
 ] as const;
 
@@ -276,6 +280,7 @@ export default function StudentDetailView() {
         {activeTab === 'programa' && <TrainingFeatures section="programs" studentId={id}/>}
         {activeTab === 'evaluaciones' && <TrainingFeatures section="evaluations" studentId={id}/>}
         {activeTab === 'carga' && <TrainingFeatures section="load" studentId={id}/>}
+        {activeTab === 'tecnica' && <TecnicaPanel key={id} alumnoId={id} />}
         {activeTab === 'entrenos' && <HistorialEntrenos studentId={id} />}
         {activeTab === 'calendario' && <CalendarioFit studentId={id} />}
         {activeTab === 'bienestar' && <BienestarProfe studentId={id} />}
