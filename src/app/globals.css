@@ -420,7 +420,9 @@ a {
     bottom: 0;
     z-index: 50;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* Una columna por pestaña, sean las que sean: con un número fijo, la que sobra baja a otra fila. */
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
     background: color-mix(in srgb, var(--surface) 94%, transparent);
@@ -893,11 +895,11 @@ a {
 }
 @media (max-width: 899px) {
   .app-tabbar {
-    grid-template-columns: repeat(6, 1fr);
     background: color-mix(in srgb, var(--surface) 72%, transparent);
     backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6);
   }
-  .app-tab { font-size: 0.6rem; min-width: 0; transition: color .2s, transform .15s; }
+  .app-tab { font-size: 0.6rem; min-width: 0; padding: 0 1px; transition: color .2s, transform .15s; }
+  .app-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -0.01em; }
   .app-tab:active { transform: scale(0.92); }
   .app-tab.is-active { background: radial-gradient(60% 70% at 50% 40%, rgba(168, 85, 247, 0.22), transparent 70%); }
   .app-tab.is-active svg { transform: translateY(-2px) scale(1.12); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
