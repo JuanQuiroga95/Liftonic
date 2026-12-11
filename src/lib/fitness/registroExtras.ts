@@ -6,7 +6,7 @@
 
 import type { getDb } from '@/lib/fitness/sql'
 import { faltaMigracionFit } from './db'
-import type { Registro } from './entreno'
+import type { Registro, UltimaVez } from './entreno'
 
 type Sql = ReturnType<typeof getDb>
 
@@ -58,6 +58,34 @@ export async function leerMejores(sql: Sql, clienteId: number, sesionId: number,
     JOIN fit_sesion_bloques b ON b.id=e.bloque_id JOIN fit_sesiones s ON s.id=b.sesion_id
     WHERE s.cliente_id=${clienteId} AND s.id<>${sesionId} AND e.ejercicio_id=ANY(${ids}::int[]) AND r.kg>0 AND r.reps>0
     GROUP BY e.ejercicio_id` as any[]
+}
+
+/**
+ * Todas las series hechas en la sesión anterior más reciente de cada ejercicio
+ * (con fecha <= fecha de esta sesión, para que al ver semana 3 muestre semana 2).
+ */
+export async function leerUltimas(sql: Sql, clienteId: number, sesionId: number, fechaSesion: string, ids: number[]): Promise<UltimaVez[]> {
+  if (!ids.length) return []
+  return await sql`WITH ultima_sesion AS (
+      SELECT DISTINCT ON (e.ejercicio_id) e.ejercicio_id, s.id AS sesion_id, s.fecha::text AS fecha
+      FROM fit_series_real r JOIN fit_series_plan p ON p.id=r.serie_plan_id
+      JOIN fit_sesion_ejercicios e ON e.id=p.sesion_ejercicio_id
+      JOIN fit_sesion_bloques b ON b.id=e.bloque_id JOIN fit_sesiones s ON s.id=b.sesion_id
+      WHERE s.cliente_id=${clienteId} AND s.id<>${sesionId} AND s.fecha<=${fechaSesion}::date
+        AND e.ejercicio_id=ANY(${ids}::int[]) AND (r.kg>0 OR r.reps>0)
+      ORDER BY e.ejercicio_id, s.fecha DESC, s.id DESC
+    )
+    SELECT u.ejercicio_id, u.fecha,
+      MAX(r.kg)::float AS kg,
+      (ARRAY_AGG(r.reps ORDER BY r.kg DESC, r.reps DESC))[1]::int AS reps,
+      jsonb_agg(jsonb_build_object('kg', r.kg::float, 'reps', r.reps) ORDER BY p.n, r.id) AS series
+    FROM ultima_sesion u
+    JOIN fit_sesion_bloques b ON b.sesion_id=u.sesion_id
+    JOIN fit_sesion_ejercicios e ON e.bloque_id=b.id AND e.ejercicio_id=u.ejercicio_id
+    JOIN fit_series_plan p ON p.sesion_ejercicio_id=e.id
+    JOIN fit_series_real r ON r.serie_plan_id=p.id
+    WHERE r.cliente_id=${clienteId} AND (r.kg>0 OR r.reps>0)
+    GROUP BY u.ejercicio_id, u.fecha` as any[]
 }
 
 /**

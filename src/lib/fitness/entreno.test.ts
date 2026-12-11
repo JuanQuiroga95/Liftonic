@@ -36,6 +36,8 @@ test('el registro rechaza series repetidas, RPE fuera de escala y kilos negativo
 
 test('referencias y sugerencias para cargar una serie en dos toques', () => {
   assert.equal(textoUltimaVez({ ejercicio_id: 1, kg: 62.5, reps: 8, fecha: '2026-09-20' }), 'La última vez: 62,5 kg × 8')
+  assert.equal(textoUltimaVez({ ejercicio_id: 1, kg: 60, reps: 10, fecha: '2026-12-05', series: [{ kg: 60, reps: 10 }, { kg: 60, reps: 10 }, { kg: 60, reps: 8 }] }), 'La última vez (5 dic): 60 kg × 10 · 10 · 8')
+  assert.equal(textoUltimaVez({ ejercicio_id: 1, kg: 65, reps: 6, fecha: '2026-12-05', series: [{ kg: 60, reps: 10 }, { kg: 62.5, reps: 8 }, { kg: 65, reps: 6 }] }), 'La última vez (5 dic): 60×10 · 62,5×8 · 65×6 kg')
   assert.equal(textoUltimaVez(null), 'Primera vez con este ejercicio')
   assert.deepEqual(sugerencia({ kg_obj: null, reps_obj: '8-10' }, { ejercicio_id: 1, kg: 60, reps: 8, fecha: '' }), { kg: 60, reps: 10 })
   assert.deepEqual(sugerencia({ kg_obj: 70, reps_obj: '5' }), { kg: 70, reps: 5 })

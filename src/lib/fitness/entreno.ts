@@ -31,7 +31,7 @@ export const registroSchema = z.object({
 })
 export type Registro = z.infer<typeof registroSchema>
 export type SerieReal = Registro['series'][number]
-export type UltimaVez = { ejercicio_id: number; kg: number; reps: number; fecha: string }
+export type UltimaVez = { ejercicio_id: number; kg: number; reps: number; fecha: string; series?: { kg: number; reps: number }[] }
 
 type SesionHoy = Pick<SesionFitPlan, 'id' | 'fecha' | 'hora' | 'estado'> & { inicio_at?: string | null }
 const enOrden = <T extends SesionHoy>(ss: T[]) => ss.sort((a, b) => a.fecha.localeCompare(b.fecha) || Number(!!b.inicio_at) - Number(!!a.inicio_at) || (a.hora || '99').localeCompare(b.hora || '99') || a.id - b.id)
@@ -52,8 +52,21 @@ export function sesionParaHoy<T extends SesionHoy>(sesiones: T[], hoy: string): 
   return deHoy || sesionAtrasada(sesiones, hoy) || enOrden(sesiones.filter(s => s.estado === 'planificada' && s.fecha > hoy))[0] || null
 }
 
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+function fechaCorta(iso?: string | null): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '')
+  return m ? `${Number(m[3])} ${MESES[Number(m[2]) - 1] ?? ''}`.trim() : ''
+}
+
 export function textoUltimaVez(u?: UltimaVez | null): string {
   if (!u) return 'Primera vez con este ejercicio'
+  if (u.series?.length) {
+    const cuando = fechaCorta(u.fecha)
+    const prefijo = cuando ? `La última vez (${cuando}): ` : 'La última vez: '
+    const pesos = new Set(u.series.map(s => s.kg))
+    if (pesos.size === 1) return `${prefijo}${formatoKg(u.series[0].kg)} kg × ${u.series.map(s => s.reps).join(' · ')}`
+    return `${prefijo}${u.series.map(s => `${formatoKg(s.kg)}×${s.reps}`).join(' · ')} kg`
+  }
   return `La última vez: ${formatoKg(u.kg)} kg × ${u.reps}`
 }
 export const formatoKg = (kg: number) => Number.isInteger(kg) ? String(kg) : kg.toFixed(1).replace('.', ',')

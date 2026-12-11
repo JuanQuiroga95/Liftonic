@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { fechaSchema, idSchema } from '@/lib/fitness/validacion'
 import { z } from 'zod'
 import { avisarCambios } from '@/lib/fitness/historial'
-import { leerExtras } from '@/lib/fitness/registroExtras'
+import { leerExtras, leerUltimas } from '@/lib/fitness/registroExtras'
 
 export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
@@ -27,8 +27,11 @@ export async function GET(req: NextRequest) {
       // Lo que registró el alumno además de kg × reps: cambios de ejercicio, notas del día y ajuste.
       // Solo en sesiones empezadas: en una planificada no hay nada que mostrar.
       const ids = (rows[0].bloques as any[]).flatMap(b => b.ejercicios.map((e: any) => e.ejercicio_id))
-      const extras = rows[0].inicio_at || rows[0].estado === 'hecha' ? await leerExtras(sql, rows[0].cliente_id, id, ids) : null
-      return NextResponse.json({ sesion: { ...rows[0], rutina_siguientes: r.n, extras } })
+      const [extras, ultimas] = await Promise.all([
+        rows[0].inicio_at || rows[0].estado === 'hecha' ? leerExtras(sql, rows[0].cliente_id, id, ids) : Promise.resolve(null),
+        leerUltimas(sql, rows[0].cliente_id, id, rows[0].fecha, ids),
+      ])
+      return NextResponse.json({ sesion: { ...rows[0], rutina_siguientes: r.n, extras, ultimas } })
     }
     const c = q.get('cliente_id') || s.rol === 'cliente_fit' ? await clienteAutorizado(s, q.get('cliente_id')) : null
     const desde = fechaSchema.parse(q.get('desde')), hasta = fechaSchema.parse(q.get('hasta'))

@@ -6,7 +6,7 @@ import { lunesDe } from '@/lib/fitness/sesiones'
 import { fechaSchema, idSchema } from '@/lib/fitness/validacion'
 import { addDays } from '@/lib/localDate'
 import { avisarCierre } from '@/lib/fitness/historial'
-import { EXTRAS_VACIOS, guardarExtras, leerExtras, leerMejores } from '@/lib/fitness/registroExtras'
+import { EXTRAS_VACIOS, guardarExtras, leerExtras, leerMejores, leerUltimas } from '@/lib/fitness/registroExtras'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,14 +33,12 @@ export async function GET(req: NextRequest) {
     const rows = await sql`SELECT *,fecha::text,hora::text FROM fit_sesiones_detalle WHERE id=${id} AND cliente_id=${c.id}`
     if (!rows.length) throw new ErrorFit('Sesión no encontrada', 404)
     const ids = (rows[0].bloques as any[]).flatMap(b => b.ejercicios.map((e: any) => e.ejercicio_id))
-    // La serie más pesada de la última sesión en que hizo cada ejercicio: es la referencia que usa en el gimnasio.
-    const ultimas = ids.length ? await sql`SELECT DISTINCT ON (e.ejercicio_id) e.ejercicio_id,r.kg::float AS kg,r.reps,s.fecha::text AS fecha
-      FROM fit_series_real r JOIN fit_series_plan p ON p.id=r.serie_plan_id JOIN fit_sesion_ejercicios e ON e.id=p.sesion_ejercicio_id
-      JOIN fit_sesion_bloques b ON b.id=e.bloque_id JOIN fit_sesiones s ON s.id=b.sesion_id
-      WHERE s.cliente_id=${c.id} AND s.id<>${id} AND e.ejercicio_id=ANY(${ids}::int[])
-      ORDER BY e.ejercicio_id,s.fecha DESC,r.kg DESC,r.reps DESC` : []
-    // Mejores marcas (récord en el momento) y lo nuevo del registro: notas, cambios, asistidos.
-    const [mejores, extras] = await Promise.all([leerMejores(sql, c.id, id, ids), leerExtras(sql, c.id, id, ids)])
+    // Todas las series de la última sesión anterior de cada ejercicio, mejores marcas y extras.
+    const [ultimas, mejores, extras] = await Promise.all([
+      leerUltimas(sql, c.id, id, rows[0].fecha, ids),
+      leerMejores(sql, c.id, id, ids),
+      leerExtras(sql, c.id, id, ids),
+    ])
     return NextResponse.json({ sesion: rows[0], ultimas, atrasada, mejores, extras })
   } catch (e) { return errorFit(e) }
 }
