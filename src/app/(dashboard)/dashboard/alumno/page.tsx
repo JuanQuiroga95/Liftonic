@@ -13,6 +13,7 @@ import { Checkin } from '@/components/fit/Bienestar';
 import { Chat, useUnread } from '@/components/fit/Seguimiento';
 import { CalendarioFit, HistorialEntrenos, WorkoutDetail, cargasPrevias, CargaPreviaTag, etiquetaCarga, type WorkoutLog, type LegacyDay } from '@/components/fit/Entrenos';
 import { NutricionAlumno } from '@/components/fit/Nutricion';
+import EnPantalla from '@/components/fit/EnPantalla';
 import { CalculadoraDiscos, Aproximacion, leerConfigDiscos } from '@/components/fitness/EntrenoExtras';
 import { ETIQUETA_SERIE, TIPOS_CON_SUB, type ExtraSerie } from '@/lib/fitness/seriesExtra';
 import { todayLocal, fechaCorta } from '@/components/fit/api';
@@ -1045,8 +1046,8 @@ function RoutineViewer() {
         </div>
       )}
 
-      {/* Temporizador de descanso */}
-      <AnimatePresence>
+      {/* Temporizador de descanso: va sobre la página (EnPantalla) para seguir a la persona por toda la pantalla */}
+      <EnPantalla><AnimatePresence>
         {discos !== null && <div className="lf-features"><CalculadoraDiscos userId={routine.userId} kgInicial={discos} onCerrar={()=>setDiscos(null)}/></div>}
         {restTimer && (
           <motion.div
@@ -1072,7 +1073,7 @@ function RoutineViewer() {
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence></EnPantalla>
 
       {/* Info Modal */}
       {infoModal && (

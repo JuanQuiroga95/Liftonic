@@ -852,6 +852,8 @@ a {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   overflow: hidden;
 }
+/* En el celu queda justo arriba de la barra de pestañas, sin taparla. */
+@media (max-width: 899px) { .rest-timer { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 0.75rem); } }
 .rest-timer-bar { height: 4px; background: var(--surface-hover); }
 .rest-timer-bar > span { display: block; height: 100%; background: var(--neon-green); transition: width 0.25s linear; }
 .rest-timer-body { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.85rem; }
